@@ -149,6 +149,9 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
 #breakdownContainer>div[style*="linear-gradient"] [class*="text-emerald-200"]{color:#047857}
 #breakdownContainer>div[style*="linear-gradient"] [class*="text-rose-200"]{color:#be123c}
 #breakdownContainer>div[style*="linear-gradient"] [class*="text-slate-100"]{color:#475569}
+ #sHome{display:flex;flex-direction:column;gap:1.25rem}
+#sHome>*{margin:0 !important}
+        #tHome>#tNames{grid-column:1/-1;order:6}
     </style>
 </head>
 <body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
@@ -360,6 +363,10 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
                     </form>
                     <div id="tResults" class="space-y-2 mt-3"></div>
                 </div>
+              <div id="tNames" class="bg-white rounded-2xl shadow-lg p-5">
+    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-user-pen text-violet-600 mr-2"></i>Name correction requests <span id="tNmCount" class="text-slate-400 font-semibold"></span></h3>
+    <div id="tNms" class="space-y-3"></div>
+</div>
                 </div><!-- /tHome -->
                 <div id="tSection" class="hidden space-y-5"></div>
                     <div id="tAnn" class="hidden space-y-5"></div>
@@ -375,7 +382,10 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
                 <div id="sMain">
                     <div id="sTop">
                         <div class="min-w-0">
-                            <h2 id="sGreet" class="text-2xl font-extrabold text-slate-900 break-words">Good Day!</h2>
+                            <div class="flex items-center gap-2">
+    <h2 id="sGreet" class="text-2xl font-extrabold text-slate-900 break-words">Good Day!</h2>
+    <button type="button" onclick="editMyName()" title="Correct my name" class="shrink-0 w-9 h-9 rounded-xl text-sm" style="background:#e4e3ff;color:#2d2a6e"><i class="fa-solid fa-pen"></i></button>
+</div>
                             <p id="sSub" class="text-sm text-slate-500"></p>
                             <p class="text-sm font-semibold text-slate-700">Subject Teacher: <span id="studentAdviserDisplay">________</span></p>
                         </div>
@@ -551,7 +561,16 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
             const a = (first || last).charAt(0), b = first ? last.charAt(0) : (last.split(' ')[1] || '').charAt(0);
             return (a + b).toUpperCase() || '--';
         }
-async function loadStudentAnn() {
+async function editMyName() {
+    const n = prompt('Type your correct name (Surname, First name M.I.). Your Subject Teacher must approve it first:', currentStudent.name);
+    if (n === null || !n.trim()) return;
+    try {
+        const d = await api({ action: 'requestName', token: sessionToken, name: n });
+        if (d && d.code === 'SESSION') { logout(); alert(d.message); return; }
+        alert((d && d.message) || 'Could not send the request.');
+    } catch (err) { alert('Unable to connect to the server. Please try again later.'); }
+}
+        async function loadStudentAnn() {
     const box = document.getElementById('sAnn'); if (!box) return;
     const token = sessionToken;
     try {
@@ -916,7 +935,36 @@ async function loadStudentAnn() {
             return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
                     <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
         }
-      let annOpen = false;
+     async function loadNameReqs() {
+    const d = await tApi({ action: 'tNameReqList' });
+    if (d && d.success) renderNameReqs(d.items);
+}
+function renderNameReqs(items) {
+    const box = document.getElementById('tNms'); if (!box) return;
+    document.getElementById('tNmCount').textContent = '(' + items.length + ')';
+    box.innerHTML = items.length ? items.map(x => `
+        <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm text-slate-500">${esc(x.section)} &middot; LRN ${esc(x.lrn)} &middot; ${esc(x.at)}</p>
+                <p class="text-sm text-slate-500">From: <span class="font-semibold text-slate-700">${esc(x.oldName)}</span></p>
+                <p class="text-sm text-slate-500">To: <span class="font-bold text-slate-900">${esc(x.newName)}</span></p>
+            </div>
+            <div class="flex gap-2">
+                <button data-id="${esc(x.id)}" data-dec="approve" class="tnm px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
+                <button data-id="${esc(x.id)}" data-dec="deny" class="tnm px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button>
+            </div>
+        </div>`).join('') : '<p class="text-sm text-slate-500">No name correction requests.</p>';
+}
+document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button.tnm'); if (!b) return;
+    if (b.dataset.dec === 'deny' && !confirm('Deny this name change?')) return;
+    if (b.dataset.dec === 'approve' && !confirm('Approve? The name will be changed everywhere and the scores will be kept.')) return;
+    document.querySelectorAll('button.tnm').forEach(x => x.disabled = true);
+    const d = await tApi({ action: 'tNameReqDecide', id: b.dataset.id, decision: b.dataset.dec });
+    if (d && !d.success) alert(d.message || 'Action failed.');
+    if (d && d.success) renderNameReqs(d.items); else loadNameReqs();
+});
+        let annOpen = false;
 function openAnn() { curSec = null; annOpen = true; renderSide(); loadAnn(); }
 async function loadAnn() {
     const box = document.getElementById('tAnn');
@@ -996,6 +1044,7 @@ async function editTeacherName() {
                 document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
                 drawSecChart(d.bySection);
                 teacherName = d.teacherName || ''; renderGreeting();
+                loadNameReqs();
                 document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
                     <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
