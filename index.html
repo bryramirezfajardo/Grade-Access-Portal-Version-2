@@ -324,7 +324,7 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
         <h2 id="tGreet" class="text-2xl font-extrabold text-white">Good Day! Sir ________</h2>
         <button type="button" onclick="editTeacherName()" title="Edit name" class="bg-white/15 text-white w-9 h-9 rounded-xl text-sm"><i class="fa-solid fa-pen"></i></button>
     </div>
-    <p class="text-sm text-blue-200">Araling Panlipunan 9</p>
+    <p class="text-sm text-blue-200 flex items-center gap-2"><span id="tSubject"></span><button type="button" onclick="editSubject()" title="Edit subject" class="bg-white/15 text-white w-7 h-7 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button></p>
 </div>
                     <div class="flex gap-2">
                         <button onclick="loadTeacher()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
@@ -438,6 +438,7 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
         let sessionToken = ""; // nasa memory lang; hindi isinasave sa localStorage
         const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
         let activeQuarter = 1;
+        let teacherSubject = '';
         const TEACHER_NAME = 'Bryan R. Fajardo'; // shown as Subject Teacher (Araling Panlipunan 9)
 
         function switchTab(tab) {
@@ -849,7 +850,7 @@ async function editMyName() {
             container.innerHTML = `
                 <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/20 flex flex-col md:flex-row justify-between items-center gap-6 fade-up" style="background:linear-gradient(135deg,#0b2150,#1e40af 60%,#4338ca)">
                     <div class="text-center md:text-left">
-                        <span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(termData.subject || 'Araling Panlipunan')}</span>
+                        <span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${${currentStudent.subject ? `<span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(currentStudent.subject)}</span>` : ''}}</span>
                         <h3 class="text-2xl font-extrabold mt-3">Current Grade Summary</h3>
                         <p class="text-sm text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${esc(termData.initialGrade)}</span></p>
                         ${teMissing ? `<p class="text-xs text-amber-300 mt-2"><i class="fa-solid fa-circle-info"></i> The Term Exam is not yet included in the current grade.</p>` : ''}
@@ -1011,7 +1012,20 @@ async function delAnn(id) {
     renderAnn(d.items);
 }
         let teacherName = '';
-function greetWord() {
+function renderSubject() {
+    const e = document.getElementById('tSubject');
+    if (e) e.textContent = teacherSubject;
+}
+async function editSubject() {
+    const s = prompt('Your subject (example: Araling Panlipunan 9):', teacherSubject);
+    if (s === null) return;
+    const d = await tApi({ action: 'tSetSubject', subject: s });
+    if (!d) return;
+    if (!d.success) { alert(d.message || 'Could not save the subject.'); return; }
+    teacherSubject = d.subject; renderSubject();
+    if (tSheet && curSec) renderSection();
+}
+        function greetWord() {
     const h = new Date().getHours();
     return h < 12 ? 'Good Morning' : (h < 18 ? 'Good Afternoon' : 'Good Evening');
 }
@@ -1049,6 +1063,7 @@ async function editTeacherName() {
                 document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
                 drawSecChart(d.bySection);
                 teacherName = d.teacherName || ''; renderGreeting();
+                teacherSubject = d.subject || ''; renderSubject();
                 loadNameReqs();
                 document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
                     <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1218,23 +1233,24 @@ async function editTeacherName() {
             const h = tSheet.hps, hin = (k) => `<div><label class="lbl" for="hps_${k}">${HPS_LABELS[k]}</label><input id="hps_${k}" type="number" min="0" step="any" value="${esc(h[k] == null ? '' : h[k])}" class="field noicon"></div>`;
             document.getElementById('tSection').innerHTML = `
                 <div class="flex items-center justify-between flex-wrap gap-3">
-                    <h2 class="text-2xl font-extrabold text-white">${esc(curSec)} <button onclick="changeSection('rename')" title="Rename"><i class="fa-solid fa-pen text-base"></i></button> <button onclick="changeSection('delete')" title="Delete"><i class="fa-solid fa-trash text-base"></i></button> <span class="text-base font-semibold text-blue-200">&middot; Araling Panlipunan 9</span></h2>
+                    <h2 class="text-2xl font-extrabold text-white">${esc(curSec)} <button onclick="changeSection('rename')" title="Rename"><i class="fa-solid fa-pen text-base"></i></button> <button onclick="changeSection('delete')" title="Delete"><i class="fa-solid fa-trash text-base"></i></button> ${teacherSubject ? `<span class="text-base font-semibold text-blue-200">&middot; ${esc(teacherSubject)}</span>` : ''}</h2>
                     <div class="flex gap-2">${[1, 2, 3].map(t => `<button onclick="setTerm(${t})" class="px-4 py-2 rounded-xl text-sm font-bold ${t === curTerm ? 'bg-white text-blue-700' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'}">${TL[t]} Term</button>`).join('')}</div>
                 </div>
                 <p class="text-sm text-blue-100">Click a student's name to open the grading sheet. The number beside the name is the current term grade.</p>
-                ${pasteCard()}
-                <div class="grid md:grid-cols-2 gap-5 items-start">
-                    ${card('Male', 'male', 'fa-mars', tSheet.male, 0)}
-                    ${card('Female', 'female', 'fa-venus', tSheet.female, tSheet.male.length)}
-                </div>
-                <details class="bg-white rounded-2xl shadow-lg p-5">
+                    <details class="bg-white rounded-2xl shadow-lg p-5">
                     <summary class="cursor-pointer font-bold text-slate-800"><i class="fa-solid fa-sliders text-amber-600 mr-2"></i>Highest Possible Scores (HPS) &middot; ${TL[curTerm]} Term</summary>
                     <p class="note mt-3">Set these once per term for the whole section. Leave unused Written Work boxes blank. Scores can never be higher than the HPS.</p>
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3">${[0, 1, 2, 3, 4].map(hin).join('')}</div>
                     <div class="grid grid-cols-3 gap-3 mt-3">${[5, 6, 7].map(hin).join('')}</div>
                     <div class="grid grid-cols-3 gap-3 mt-3">${[8, 9, 10].map(hin).join('')}</div>
                     <button onclick="saveHps()" class="btn-primary mt-4" style="width:auto;padding-left:1.5rem;padding-right:1.5rem">Save HPS</button>
-                </details>`;
+                </details>
+                ${pasteCard()}
+                <div class="grid md:grid-cols-2 gap-5 items-start">
+                    ${card('Male', 'male', 'fa-mars', tSheet.male, 0)}
+                    ${card('Female', 'female', 'fa-venus', tSheet.female, tSheet.male.length)}
+                </div>
+                `;
         }
 
         function parseNames(text) {
@@ -1357,7 +1373,7 @@ async function editTeacherName() {
                         <div class="min-w-0">
                             <p class="text-xs font-bold uppercase tracking-wider text-blue-700">${esc(curSec)} &middot; ${TL[curTerm]} Term &middot; ${s.gender}</p>
                             <h3 class="text-xl font-extrabold text-slate-900 break-words">${esc(s.name)} <button onclick="renameStudent()" class="text-blue-600 text-base" title="Edit name"><i class="fa-solid fa-pen"></i></button></h3>
-                            <p class="text-xs text-slate-500">Araling Panlipunan &middot; Grade 9 &middot; Type the raw scores only. Everything else is computed.</p>
+                            <p class="text-xs text-slate-500">${teacherSubject ? esc(teacherSubject) + ' &middot; ' : ''} Type the raw scores only. Everything else is computed.</p>
                         </div>
                         <button onclick="closeGrade()" class="shrink-0 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
                     </div>
@@ -1436,7 +1452,7 @@ function displayName(n) {
 function renderStudentTop() {
     const s = currentStudent;
     document.getElementById('sGreet').textContent = greetWord() + '! ' + displayName(s.name);
-    document.getElementById('sSub').textContent = (s.section || '') + ' · Araling Panlipunan 9';
+    document.    document.getElementById('sSub').textContent = [s.section, s.subject].filter(Boolean).join(' · '); = (s.section || '') + ' · Araling Panlipunan 9';
     document.getElementById('studentAdviserDisplay').textContent = s.teacherName || '________';
 }
 function renderStudentSide() {
