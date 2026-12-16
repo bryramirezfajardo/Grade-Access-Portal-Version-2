@@ -151,6 +151,7 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
 #breakdownContainer>div[style*="linear-gradient"] [class*="text-slate-100"]{color:#475569}
  #sHome{display:flex;flex-direction:column;gap:1.25rem}
 #sHome>*{margin:0 !important}
+        #sHome.hidden{display:none}
         #tHome>#tNames{grid-column:1/-1;order:6}
     </style>
 </head>
@@ -397,14 +398,14 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
                             <h3 class="font-bold text-slate-800 mb-3">My progress</h3>
                             <div id="sChart"></div>
                         </div>
+                                               <div class="bg-white rounded-2xl shadow-lg p-5">
+                            <h3 class="font-bold text-slate-800 mb-2">Announcements</h3>
+                            <div id="sAnn"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
+                        </div>
                         <div class="bg-white rounded-2xl shadow-lg p-5">
-                        <h3 class="font-bold text-slate-800 mb-2">Announcements</h3>
-                        <div id="sAnn"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
-                    </div>
-                    </div>
-                                        <div class="bg-white rounded-2xl shadow-lg p-5">
-                        <h3 class="font-bold text-slate-800 mb-2">Missing requirements</h3>
-                        <div id="sMiss"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
+                            <h3 class="font-bold text-slate-800 mb-2">Missing requirements</h3>
+                            <div id="sMiss"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
+                        </div>
                     </div>
                     <div id="sTerm" class="hidden">
                         <div id="breakdownContainer" class="space-y-6"></div>
