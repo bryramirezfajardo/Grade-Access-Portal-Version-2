@@ -392,6 +392,10 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
                         <div id="sAnn"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
                     </div>
                     </div>
+                                        <div class="bg-white rounded-2xl shadow-lg p-5">
+                        <h3 class="font-bold text-slate-800 mb-2">Missing requirements</h3>
+                        <div id="sMiss"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
+                    </div>
                     <div id="sTerm" class="hidden">
                         <div id="breakdownContainer" class="space-y-6"></div>
                     </div>
@@ -1407,6 +1411,7 @@ async function showDashboard() {
     document.getElementById('sTerm').classList.add('hidden');
     document.getElementById('sCards').innerHTML = '';
     document.getElementById('sChart').innerHTML = '';
+    document.getElementById('sMiss').innerHTML = '<p class="text-sm text-slate-500">Loading&hellip;</p>';
     window.scrollTo(0, 0);
     document.getElementById('sAnn').innerHTML = '<p class="text-sm text-slate-500">Loading&hellip;</p>';     
     loadStudentAnn();     
@@ -1421,8 +1426,28 @@ async function loadFinal() {
             const p = d.success ? parseRowToGrades(d.scoresData, d.hpsData) : null;
             return p && p.st.te.score !== null ? p.termGrade : null;
         });
+        drawMissing(all);
         drawStudentHome(g, g.every(x => x !== null) ? Math.round((g[0] + g[1] + g[2]) / 3) : null);
     } catch (err) { console.log(err); drawStudentHome([null, null, null], null); }
+}
+        function drawMissing(all) {
+    const box = document.getElementById('sMiss'); if (!box) return;
+    const rows = [];
+    all.forEach((d, i) => {
+        const p = d && d.success ? parseRowToGrades(d.scoresData, d.hpsData) : null;
+        if (!p) return;
+        const t = 'Term ' + (i + 1);
+        p.ww.scores.forEach((s, j) => { if (s === null) rows.push([t, 'Written Work ' + (j + 1)]); });
+        p.pt.scores.forEach((s, j) => { if (s === null) rows.push([t, 'Performance Task ' + (j + 1)]); });
+        if (p.st.st1.score === null) rows.push([t, 'Summative Test 1']);
+        if (p.st.st2.score === null) rows.push([t, 'Summative Test 2']);
+        if (p.st.te.score === null) rows.push([t, 'Term Exam']);
+    });
+    box.innerHTML = rows.length ? rows.map(r => `
+        <div class="py-2.5 border-b border-slate-100 last:border-0 flex justify-between gap-3 text-sm">
+            <span class="text-slate-800">${esc(r[1])}</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full shrink-0" style="background:#fde8f2;color:#9d2a63">${esc(r[0])}</span>
+        </div>`).join('') : '<p class="text-sm text-slate-500">Nothing is missing. Great job!</p>';
 }
 function drawStudentHome(g, final) {
     const v = x => (x === null || x === undefined) ? '—' : x;
