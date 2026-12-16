@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b2150">
+    <title>Student Grade Access Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .app-bg {
+            background:
+                radial-gradient(circle at 15% -10%, rgba(255,255,255,.14), transparent 45%),
+                radial-gradient(circle at 90% 10%, rgba(245,179,1,.10), transparent 35%),
+                linear-gradient(180deg, #0b2150 0, #1d4ed8 300px, #eef2f8 300px);
+            background-color: #eef2f8;
+            background-repeat: no-repeat;
+        }
+        .hero-panel {
+            background:
+                radial-gradient(circle at 100% 0, rgba(255,255,255,.16), transparent 50%),
+                radial-gradient(circle at 0 100%, rgba(245,179,1,.18), transparent 45%),
+                linear-gradient(160deg, #0b2150, #1d4ed8);
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @keyframes ringIn { from { stroke-dashoffset: 364.4; } }
+        .fade-up { animation: fadeUp .5s ease both; }
+        .ring-arc { animation: ringIn 1s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .fade-up, .ring-arc { animation: none; } }
+
+        .field { width: 100%; padding: .8rem 1rem .8rem 2.7rem; border: 1px solid #cbd5e1; border-radius: .9rem; background: #f8fafc; color: #1e293b; transition: border-color .15s, box-shadow .15s, background .15s; }
+        .field.noicon { padding-left: 1rem; }
+        .field:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
+        .field-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+        .lbl { display: block; font-size: .8rem; font-weight: 700; color: #334155; margin-bottom: .35rem; }
+        .btn-primary { width: 100%; padding: .85rem 1rem; border-radius: .9rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #2563eb, #4338ca); box-shadow: 0 10px 22px -8px rgba(37,99,235,.6); transition: transform .15s, box-shadow .15s; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -8px rgba(37,99,235,.7); }
+        .btn-green { background: linear-gradient(135deg, #059669, #0d9488); box-shadow: 0 10px 22px -8px rgba(5,150,105,.6); }
+        .tab-btn { flex: 1; padding: .6rem .5rem; border-radius: .75rem; font-weight: 700; font-size: .85rem; color: #64748b; transition: all .15s; }
+        .tab-btn.on { background: #fff; color: #1d4ed8; box-shadow: 0 2px 8px rgba(15,42,95,.15); }
+        .quarter-tab { padding: .6rem 1.15rem; border-radius: .85rem; font-weight: 700; font-size: .85rem; white-space: nowrap; color: #475569; background: #fff; border: 1px solid #e2e8f0; transition: all .15s; }
+        .quarter-tab:hover { background: #f8fafc; }
+        .quarter-tab.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; box-shadow: 0 8px 18px -6px rgba(29,78,216,.6); }
+        .bar { height: 6px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+        .bar > i { display: block; height: 100%; border-radius: 99px; }
+        .note { font-size: .75rem; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem .9rem; line-height: 1.5; }
+    </style>
+</head>
+<body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Navbar -->
+    <header class="text-white">
+        <div class="max-w-6xl mx-auto px-4 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-blue-700 w-11 h-11 rounded-2xl grid place-items-center shadow-lg">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight tracking-tight">Student Grade Access Portal</h1>
+                    <p class="text-xs text-blue-200">Grade 9 &middot; DepEd Class Record Breakdown</p>
+                </div>
+            </div>
+            <button id="navLogoutBtn" onclick="logout()" class="hidden bg-white/10 hover:bg-white/20 border border-white/25 px-4 py-2 rounded-xl text-sm font-semibold transition items-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Log out</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 pt-4 pb-10 flex-grow">
+
+        <!-- LOGIN & REGISTRATION VIEW -->
+        <div id="authView" class="max-w-4xl mx-auto fade-up">
+            <div class="grid md:grid-cols-5 rounded-3xl overflow-hidden shadow-2xl shadow-blue-950/25 bg-white">
+
+                <aside class="hero-panel md:col-span-2 text-white p-7 md:p-9 flex flex-col justify-between gap-8">
+                    <div>
+                        <span class="inline-flex items-center gap-2 text-xs font-bold bg-white/15 border border-white/25 rounded-full px-3 py-1"><i class="fa-solid fa-shield-halved"></i> Private &amp; secure</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight mt-4">Check your grades, anytime.</h2>
+                        <p class="text-blue-100 text-sm mt-2">See your scores for every term, straight from your teacher's class record.</p>
+                    </div>
+                    <ul class="hidden md:block space-y-3 text-sm text-blue-50">
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-pen-to-square mt-0.5 text-amber-300"></i><span>Written Work, Performance Tasks and Exams in one place</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-chart-simple mt-0.5 text-amber-300"></i><span>Your transmuted grade and how it was computed</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-lock mt-0.5 text-amber-300"></i><span>Only you can see your grades. Never share your password.</span></li>
+                    </ul>
+                </aside>
+
+                <section class="md:col-span-3 p-6 sm:p-9">
+                    <h2 id="authTitle" class="text-2xl font-extrabold text-slate-900">Log in to the portal</h2>
+                    <p id="authSubtitle" class="text-slate-500 text-sm mt-1">Enter your LRN and password to see your scores</p>
+
+                    <div class="flex bg-slate-100 p-1 rounded-2xl mt-5">
+                        <button onclick="switchTab('login')" id="tabLoginBtn" class="tab-btn on">Log in</button>
+                        <button onclick="switchTab('register')" id="tabRegisterBtn" class="tab-btn">Register</button>
+                    </div>
+
+                    <div class="mt-5">
+                        <!-- LOGIN FORM -->
+                        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="lbl" for="loginLrn">Learner Reference Number (LRN)</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-id-card field-icon"></i>
+                                    <input type="text" id="loginLrn" required placeholder="e.g. 123456789012" maxlength="12" inputmode="numeric" autocomplete="username" class="field">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="lbl" for="loginPass">Password</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock field-icon"></i>
+                                    <input type="password" id="loginPass" required placeholder="Your password" autocomplete="current-password" class="field">
+                                </div>
+                            </div>
+                            <button type="submit" id="loginBtn" class="btn-primary"><span>View my scores</span><i class="fa-solid fa-arrow-right"></i></button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('reset');return false;" class="text-blue-600 font-semibold hover:underline">Forgot your password?</a></p>
+                        </form>
+
+                        <!-- FORGOT PASSWORD FORM -->
+                        <form id="resetForm" onsubmit="handleResetRequest(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Enter your LRN. Your request will be sent to your Subject Teacher. Once approved, your Subject Teacher will give you a <b>new activation code</b>. Use it on the <b>Register</b> tab, under <b>Have an activation code?</b>, to create a new password.</p>
+                            <div>
+                                <label class="lbl" for="resetLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="resetLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <button type="submit" class="btn-primary">Send request</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('login');return false;" class="text-slate-500 font-semibold hover:underline">Back to log in</a></p>
+                        </form>
+
+                        <!-- SIGN-UP FORM (needs the teacher's approval) -->
+                        <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Fill in your details. Your Subject Teacher will check and <b>approve</b> your registration. You can log in after that.</p>
+                            <div>
+                                <label class="lbl" for="suSection">Section</label>
+                                <select id="suSection" required class="field noicon">
+                                    <option value="" disabled selected>Choose your section</option>
+                                    <option>STE A</option>
+                                    <option>STE B</option>
+                                    <option>STE C</option>
+                                    <option>SPJ B</option>
+                                    <option>CASTAÑAS</option>
+                                    <option>PERAS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="lbl" for="suName">Full name</label>
+                                <input type="text" id="suName" required placeholder="Surname, First name Middle name" maxlength="80" autocomplete="off" class="field noicon">
+                                <p class="text-xs text-slate-400 mt-1">Example: Dela Cruz, Juan Alonzo</p>
+                            </div>
+                            <div>
+                                <label class="lbl" for="suLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="suLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="suPass">Create a password (at least 8 characters)</label>
+                                <input type="password" id="suPass" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="suPass2">Confirm password</label>
+                                <input type="password" id="suPass2" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <button type="submit" id="suBtn" class="btn-primary btn-green">Submit registration</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('code');return false;" class="text-blue-600 font-semibold hover:underline">Have an activation code?</a></p>
+                        </form>
+
+                        <!-- ACTIVATION CODE FORM -->
+                        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Use the <b>activation code</b> your Subject Teacher gave you. It works only once.</p>
+                            <div>
+                                <label class="lbl" for="regLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="regLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regCode">Activation code (from your Subject Teacher)</label>
+                                <input type="text" id="regCode" required placeholder="e.g. K7M2QX9A" maxlength="12" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em" class="field noicon font-mono">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regPass">Create a password (at least 8 characters)</label>
+                                <input type="password" id="regPass" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regPass2">Confirm password</label>
+                                <input type="password" id="regPass2" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <button type="submit" id="regBtn" class="btn-primary btn-green">Activate my account</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('register');return false;" class="text-slate-500 font-semibold hover:underline">Back to Register</a></p>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+
+        <p id="teacherLinkRow" class="text-center mt-4"><a href="#" onclick="showTeacher();return false;" class="text-xs font-semibold text-slate-500 hover:text-blue-700"><i class="fa-solid fa-chalkboard-user mr-1"></i>Teacher access</a></p>
+
+        <!-- TEACHER VIEW -->
+        <div id="teacherView" class="hidden max-w-6xl mx-auto fade-up">
+            <!-- teacher login -->
+            <div id="tLogin" class="bg-white rounded-3xl shadow-2xl shadow-blue-950/25 p-6 sm:p-9 max-w-md mx-auto">
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Teacher access</h2>
+                <p class="text-sm text-slate-500 mb-5">For the Subject Teacher only.</p>
+                <form onsubmit="teacherLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="lbl" for="tPass">Teacher password</label>
+                        <input type="password" id="tPass" required maxlength="100" autocomplete="off" class="field noicon">
+                    </div>
+                    <button type="submit" id="tBtn" class="btn-primary">Log in</button>
+                    <p class="text-center text-sm"><a href="#" onclick="hideTeacher();return false;" class="text-slate-500 font-semibold hover:underline">Back to student login</a></p>
+                </form>
+            </div>
+
+            <!-- teacher dashboard -->
+            <div id="tDash" class="hidden space-y-5">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="text-2xl font-extrabold text-white">Teacher dashboard</h2>
+                    <div class="flex gap-2">
+                        <button onclick="loadTeacher()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+                        <button onclick="teacherLogout()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log out</button>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row gap-5 items-start">
+                <aside id="tSide" class="w-full md:w-60 shrink-0 bg-white rounded-2xl shadow-lg p-3 md:sticky md:top-4"></aside>
+                <div class="flex-1 min-w-0 w-full">
+                <div id="tHome" class="space-y-5">
+                <div id="tCode" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-5 text-slate-800">
+                    <p class="text-sm font-semibold">New activation code for <span id="tCodeWho"></span></p>
+                    <p id="tCodeVal" class="text-3xl font-extrabold tracking-widest my-2 select-all"></p>
+                    <p class="text-xs text-slate-600">Give this to the student privately. They use it on the Register tab under "Have an activation code?". It is shown only once.</p>
+                    <button onclick="document.getElementById('tCode').classList.add('hidden')" class="mt-3 text-sm font-semibold text-amber-800 hover:underline">Hide</button>
+                </div>
+                <div id="tStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-user-plus text-emerald-600 mr-2"></i>Pending registrations <span id="tRegCount" class="text-slate-400 font-semibold"></span></h3>
+                    <div id="tRegs" class="space-y-3"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-key text-blue-600 mr-2"></i>Password reset requests <span id="tRstCount" class="text-slate-400 font-semibold"></span></h3>
+                    <div id="tRsts" class="space-y-3"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-magnifying-glass text-slate-600 mr-2"></i>Find a student</h3>
+                    <form onsubmit="teacherSearch(event)" class="flex gap-2">
+                        <input id="tQ" maxlength="60" placeholder="Name or LRN" class="field noicon flex-1" autocomplete="off">
+                        <button class="btn-primary" style="width:auto;padding-left:1.25rem;padding-right:1.25rem">Search</button>
+                    </form>
+                    <div id="tResults" class="space-y-2 mt-3"></div>
+                </div>
+                </div><!-- /tHome -->
+                <div id="tSection" class="hidden space-y-5"></div>
+                </div><!-- /main column -->
+                </div><!-- /sidebar row -->
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW (CLASS RECORD BREAKDOWN) -->
+        <div id="dashboardView" class="hidden space-y-6">
+            <!-- Student Profile Card -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-blue-950/10 p-5 sm:p-7 flex flex-col md:flex-row md:items-center gap-5 fade-up">
+                <div id="studentInitials" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white grid place-items-center text-xl font-extrabold shadow-lg shrink-0">--</div>
+                <div class="flex-1 min-w-0">
+                    <span id="studentGradeSec" class="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Grade 9</span>
+                    <h2 id="studentNameDisplay" class="text-2xl font-extrabold text-slate-900 mt-1.5 break-words">&mdash;</h2>
+                    <p class="text-sm text-slate-500">LRN: <span id="studentLrnDisplay" class="font-mono font-semibold text-slate-700">&mdash;</span></p>
+                </div>
+                <div class="bg-slate-50 px-5 py-3 rounded-2xl border border-slate-200 md:text-right">
+                    <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Subject Teacher</p>
+                    <p id="studentAdviserDisplay" class="font-bold text-slate-800">&mdash;</p>
+                </div>
+            </div>
+
+            <!-- Quarter Selector Tabs -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="selectQuarter(1)" id="q1Btn" class="quarter-tab on">Term 1</button>
+                <button onclick="selectQuarter(2)" id="q2Btn" class="quarter-tab">Term 2</button>
+                <button onclick="selectQuarter(3)" id="q3Btn" class="quarter-tab">Term 3</button>
+            </div>
+
+            <!-- Detailed Breakdown Cards -->
+            <div id="breakdownContainer" class="space-y-6">
+                <!-- Dynamic Content Rendered Here -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5 text-center text-xs text-slate-500">
+        <p>Student Grade Access Portal &bull; DepEd Class Record Score Tracking</p>
+        <p class="mt-1">Keep your password and activation code private.</p>
+    </footer>
+
+    <!-- GRADING SHEET (teacher) -->
+    <div id="tGradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 overflow-y-auto p-3 sm:p-6" onclick="if(event.target===this)closeGrade()">
+        <div id="tGradeBody" class="max-w-3xl mx-auto"></div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzv3aX1g9dGtxo7e1eMce3nxm1ZDFzK31krtfj-L46KuBnNzhYIV8NWTORK7rKPq8reEw/exec";
+        let currentStudent = null;
+        let sessionToken = ""; // nasa memory lang; hindi isinasave sa localStorage
+        const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+        let activeQuarter = 1;
+        const TEACHER_NAME = 'Bryan R. Fajardo'; // shown as Subject Teacher (Araling Panlipunan 9)
+
+        function switchTab(tab) {
+            const forms = {login: 'loginForm', register: 'signupForm', code: 'registerForm', reset: 'resetForm'};
+            Object.keys(forms).forEach(k => { document.getElementById(forms[k]).style.display = (k === tab ? 'block' : 'none'); });
+            document.getElementById('tabLoginBtn').classList.toggle('on', tab === 'login');
+            document.getElementById('tabRegisterBtn').classList.toggle('on', tab === 'register' || tab === 'code');
+            const titles = {
+                login: ["Log in to the portal", "Enter your LRN and password to see your scores"],
+                register: ["Register as a student", "Your Subject Teacher will approve your registration"],
+                code: ["Activate with a code", "Enter your LRN and the activation code from your Subject Teacher"],
+                reset: ["Forgot your password?", "Ask your Subject Teacher for a reset"]
+            };
+            document.getElementById('authTitle').innerText = titles[tab][0];
+            document.getElementById('authSubtitle').innerText = titles[tab][1];
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const pass = document.getElementById('suPass').value;
+            if (pass !== document.getElementById('suPass2').value) { alert("The two passwords do not match."); return; }
+            const btn = document.getElementById('suBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: 'submitRegistration',
+                        section: document.getElementById('suSection').value,
+                        name: document.getElementById('suName').value.trim(),
+                        lrn: document.getElementById('suLrn').value.trim(),
+                        password: pass
+                    })
+                });
+                const data = await res.json();
+                alert(data.message || "Your registration could not be submitted.");
+                if (data.success) { document.getElementById('signupForm').reset(); switchTab('login'); }
+            } catch (err) {
+                console.error(err);
+                alert("Unable to connect to the server. Please try again later.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleResetRequest(e) {
+            e.preventDefault();
+            const lrn = document.getElementById('resetLrn').value.trim();
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: 'requestReset', lrn: lrn })
+                });
+                const data = await res.json();
+                alert(data.message || "Your request could not be sent.");
+                if (data.success) { document.getElementById('resetForm').reset(); switchTab('login'); }
+            } catch (err) {
+                console.error(err);
+                alert("Unable to connect to the server. Please try again later.");
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const lrn = document.getElementById('loginLrn').value.trim();
+            const pass = document.getElementById('loginPass').value;
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: 'login', lrn: lrn, password: pass })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    sessionToken = data.token;
+                    currentStudent = data.student;
+                    if (!currentStudent.grades) currentStudent.grades = { 1: null, 2: null, 3: null };
+                    showDashboard();
+                } else {
+                    alert(data.message || "Incorrect LRN or password.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Unable to connect to the server. Please try again later.");
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const pass = document.getElementById('regPass').value;
+            if (pass !== document.getElementById('regPass2').value) {
+                alert("The two passwords do not match.");
+                return;
+            }
+            const lrn = document.getElementById('regLrn').value.trim();
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: 'register', lrn: lrn, code: document.getElementById('regCode').value.trim(), password: pass })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert("Your account is activated. You can now log in.");
+                    document.getElementById('registerForm').reset();
+                    switchTab('login');
+                    document.getElementById('loginLrn').value = lrn;
+                } else {
+                    alert(data.message || "Activation was unsuccessful.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Unable to connect to the server. Please try again later.");
+            }
+        }
+
+        function initialsOf(name) {
+            const s = String(name || '').trim();
+            if (!s) return '--';
+            const parts = s.split(',');
+            const last = (parts[0] || '').trim(), first = (parts[1] || '').trim();
+            const a = (first || last).charAt(0), b = first ? last.charAt(0) : (last.split(' ')[1] || '').charAt(0);
+            return (a + b).toUpperCase() || '--';
+        }
+
+        async function showDashboard() {
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('teacherLinkRow').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('navLogoutBtn').classList.remove('hidden'); document.getElementById('navLogoutBtn').classList.add('flex');
+
+            document.getElementById('studentNameDisplay').innerText = currentStudent.name;
+            document.getElementById('studentLrnDisplay').innerText = currentStudent.lrn;
+            document.getElementById('studentGradeSec').innerText = `${currentStudent.gradeLevel} - ${currentStudent.section}`;
+            document.getElementById('studentAdviserDisplay').innerText = TEACHER_NAME;
+            document.getElementById('studentInitials').innerText = initialsOf(currentStudent.name);
+
+            await fetchStudentGrades(currentStudent.lrn, activeQuarter);
+        }
+
+        async function fetchStudentGrades(lrn, term) {
+            const container = document.getElementById('breakdownContainer');
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-md p-12 text-center border border-slate-100">
+                    <i class="fa-solid fa-spinner fa-spin text-4xl mb-3 text-blue-600"></i>
+                    <p class="font-semibold text-slate-600">Loading your scores&hellip;</p>
+                </div>`;
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: 'getGrades', token: sessionToken, term: term })
+                });
+                const data = await res.json();
+
+                if (!currentStudent.grades) currentStudent.grades = {};
+                if (!currentStudent.gradeErrors) currentStudent.gradeErrors = {};
+                currentStudent.gradeErrors[term] = null;
+
+                if (data.success && data.scoresData) {
+                    const parsed = parseRowToGrades(data.scoresData, data.hpsData);
+                    currentStudent.grades[term] = parsed;
+                    if (!parsed) {
+                        currentStudent.gradeErrors[term] = "We could not read the class record for this term. Please contact your Subject Teacher.";
+                    }
+                } else if (data.code === 'SESSION') {
+                    logout();
+                    alert(data.message || "Your session has expired. Please log in again.");
+                    return;
+                } else {
+                    currentStudent.grades[term] = null;
+                    currentStudent.gradeErrors[term] = data.message || "No scores were returned by the server.";
+                }
+            } catch (err) {
+                console.log("Error fetching grades: ", err);
+                if (!currentStudent.grades) currentStudent.grades = {};
+                if (!currentStudent.gradeErrors) currentStudent.gradeErrors = {};
+                currentStudent.grades[term] = null;
+                currentStudent.gradeErrors[term] = "Unable to connect to the server. Please try again later.";
+            }
+
+            renderBreakdown();
+        }
+
+        // Column mapping ayon sa aktuwal na class record (A hanggang AA).
+        // Array index ay zero-based: A=0, B=1, C=2, ... AA=26.
+        // PAALALA: ang mga HPS (max) sa ibaba ay para sa class record na
+        // may WW = 15/25/15 (55), PT = 20/50 (70), ST = 25/25/50.
+        // Ang HPS (highest possible score) ay kinukuha na mula mismo sa HPS row
+        // ng sheet (hpsData), kaya tama para sa bawat section at term.
+        function parseRowToGrades(row, hps) {
+            if (!row || !Array.isArray(row) || row.length < 27) return null;
+            if (!hps || !Array.isArray(hps) || hps.length < 27) return null;
+
+            const blankIn = (arr, idx) =>
+                arr[idx] === undefined || arr[idx] === null || String(arr[idx]).trim() === "";
+
+            const numIn = (arr, idx) => {
+                if (blankIn(arr, idx)) return 0;
+                const n = Number(String(arr[idx]).replace(/,/g, "").trim());
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const getNum = (idx) => numIn(row, idx);
+
+            // null kapag blangko, para hindi magmukhang 0 ang hindi pa naipapasok
+            const getScore = (idx) => (blankIn(row, idx) ? null : numIn(row, idx));
+
+            const getFormatted = (idx) => {
+                if (blankIn(row, idx)) return "0.00";
+                const n = Number(String(row[idx]).replace(/,/g, "").trim());
+                return Number.isFinite(n) ? n.toFixed(2) : "0.00";
+            };
+
+            // Kunin lang ang mga column na may HPS (> 0) sa HPS row
+            const slots = (start, end) => {
+                const out = [];
+                for (let i = start; i <= end; i++) if (numIn(hps, i) > 0) out.push(i);
+                return out;
+            };
+            const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+            const wwIdx = slots(2, 6);    // C-G
+            const ptIdx = slots(10, 12);  // K-M
+            const wwMax = wwIdx.map((i) => numIn(hps, i));
+            const ptMax = ptIdx.map((i) => numIn(hps, i));
+
+            const st1Max = numIn(hps, 16) || 25;  // Q
+            const st2Max = numIn(hps, 17) || 25;  // R
+            const teMax  = numIn(hps, 18) || 50;  // S
+
+            return {
+                subject: "Araling Panlipunan",
+                ww: {
+                    max: wwMax,
+                    scores: wwIdx.map(getScore),
+                    totalRaw: getNum(7),                              // H (Total)
+                    totalMax: numIn(hps, 7) || sum(wwMax),
+                    ps: getFormatted(8),                              // I
+                    ws: getFormatted(9),                              // J
+                    weightPct: 20
+                },
+                pt: {
+                    max: ptMax,
+                    scores: ptIdx.map(getScore),
+                    totalRaw: getNum(13),                             // N (Total)
+                    totalMax: numIn(hps, 13) || sum(ptMax),
+                    ps: getFormatted(14),                             // O
+                    ws: getFormatted(15),                             // P
+                    weightPct: 50
+                },
+                st: {
+                    st1: { score: getScore(16), max: st1Max },        // Q
+                    st2: { score: getScore(17), max: st2Max },        // R
+                    te:  { score: getScore(18), max: teMax },         // S
+                    totalScoreSum: getNum(22),                        // W
+                    totalMax: numIn(hps, 22) || (st1Max + st2Max + teMax),
+                    ps: getFormatted(23),                             // X
+                    ws: getFormatted(24),                             // Y
+                    weightPct: 30
+                },
+                initialGrade: getFormatted(25),                       // Z
+                termGrade: getNum(26)                                 // AA
+            };
+        }
+
+        function logout() {
+            if (sessionToken) {
+                const t = sessionToken;
+                fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: 'logout', token: t }) }).catch(() => {});
+            }
+            sessionToken = "";
+            currentStudent = null;
+            document.getElementById('loginPass').value = '';
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('authView').classList.remove('hidden');
+            document.getElementById('teacherLinkRow').classList.remove('hidden');
+            document.getElementById('navLogoutBtn').classList.add('hidden'); document.getElementById('navLogoutBtn').classList.remove('flex');
+        }
+
+        async function selectQuarter(q) {
+            activeQuarter = q;
+            document.querySelectorAll('.quarter-tab').forEach((btn, idx) => btn.classList.toggle('on', idx + 1 === q));
+            await fetchStudentGrades(currentStudent.lrn, activeQuarter);
+        }
+
+        // DepEd descriptors for the transmuted grade
+        function descriptorOf(g) {
+            if (g >= 90) return 'Outstanding';
+            if (g >= 85) return 'Very Satisfactory';
+            if (g >= 80) return 'Satisfactory';
+            if (g >= 75) return 'Fairly Satisfactory';
+            return 'Did Not Meet Expectations';
+        }
+
+        function scoreRow(label, sc, max) {
+            if (sc === null || sc === undefined) {
+                return `<div class="py-2.5 border-b border-slate-100 last:border-0 flex justify-between text-sm">
+                            <span class="text-slate-600 font-medium">${esc(label)}</span>
+                            <span class="text-slate-400 font-medium">Not yet</span>
+                        </div>`;
+            }
+            const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(sc / max * 100))) : 0;
+            const color = pct >= 75 ? '#10b981' : (pct >= 50 ? '#f59e0b' : '#f43f5e');
+            return `<div class="py-2.5 border-b border-slate-100 last:border-0">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600 font-medium">${esc(label)}</span>
+                            <span class="font-bold text-slate-800">${esc(sc)} / ${esc(max)}</span>
+                        </div>
+                        <div class="bar mt-1.5"><i style="width:${pct}%;background:${color}"></i></div>
+                    </div>`;
+        }
+
+        function statRow(label, value) {
+            return `<div class="flex justify-between"><span class="text-slate-500">${label}</span> <span class="font-bold text-slate-800">${value}</span></div>`;
+        }
+
+        function compCard(accent, icon, title, wsLabel, rowsHtml, footHtml) {
+            return `
+                <div class="bg-white rounded-3xl shadow-lg shadow-blue-950/5 p-5 border border-slate-100 border-t-4 ${accent.border} flex flex-col justify-between fade-up">
+                    <div>
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                            <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid ${icon} ${accent.text}"></i> ${title}</h4>
+                            <span class="text-xs font-bold ${accent.chip} px-2.5 py-1 rounded-full">WS: ${esc(wsLabel)}</span>
+                        </div>
+                        <div class="mt-2">${rowsHtml}</div>
+                    </div>
+                    <div class="mt-4 bg-slate-50 p-3.5 rounded-2xl text-xs space-y-1.5">${footHtml}</div>
+                </div>`;
+        }
+
+        function renderBreakdown() {
+            const container = document.getElementById('breakdownContainer');
+            container.innerHTML = '';
+
+            const termData = (currentStudent && currentStudent.grades && currentStudent.grades[activeQuarter]) ? currentStudent.grades[activeQuarter] : null;
+
+            if (!termData || !termData.ww || !termData.pt || !termData.st) {
+                const err = (currentStudent && currentStudent.gradeErrors) ? currentStudent.gradeErrors[activeQuarter] : null;
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-md p-10 sm:p-14 text-center border border-slate-100 fade-up">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 grid place-items-center mb-4"><i class="fa-solid fa-folder-open text-2xl text-slate-400"></i></div>
+                        <p class="font-bold text-slate-700 text-lg">No scores recorded for this term yet</p>
+                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Your Written Work, Performance Tasks and Exams will appear here once your teacher has encoded them.</p>
+                        ${err ? `<p class="text-xs text-rose-600 mt-5 max-w-xl mx-auto bg-rose-50 border border-rose-100 rounded-xl p-3 text-left"><i class="fa-solid fa-triangle-exclamation"></i> Details: ${esc(err)}</p>` : ''}
+                    </div>`;
+                return;
+            }
+
+            const ww = termData.ww, pt = termData.pt, st = termData.st;
+            const termGrade = termData.termGrade;
+            const hasGrade = (typeof termGrade === 'number') && isFinite(termGrade);
+            const passed = hasGrade && termGrade >= 75;
+
+            const wwHtml = ww.scores.map((sc, i) => scoreRow('Written Work #' + (i + 1), sc, ww.max[i] || 0)).join('');
+            const ptHtml = pt.scores.map((sc, i) => scoreRow('Performance Task #' + (i + 1), sc, pt.max[i] || 0)).join('');
+            const stHtml = scoreRow('ST1 (30%)', st.st1.score, st.st1.max) + scoreRow('ST2 (30%)', st.st2.score, st.st2.max) + scoreRow('Term Exam (40%)', st.te.score, st.te.max);
+            const teMissing = (st.te.score === null);
+
+            const C = 364.4;                                          // circumference of the ring (r = 58)
+            const offset = hasGrade ? (C * (1 - Math.max(0, Math.min(100, termGrade)) / 100)).toFixed(1) : C;
+            const ringColor = !hasGrade ? '#94a3b8' : (passed ? '#34d399' : '#fb7185');
+
+            container.innerHTML = `
+                <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/20 flex flex-col md:flex-row justify-between items-center gap-6 fade-up" style="background:linear-gradient(135deg,#0b2150,#1e40af 60%,#4338ca)">
+                    <div class="text-center md:text-left">
+                        <span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(termData.subject || 'Araling Panlipunan')}</span>
+                        <h3 class="text-2xl font-extrabold mt-3">Current Grade Summary</h3>
+                        <p class="text-sm text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${esc(termData.initialGrade)}</span></p>
+                        ${teMissing ? `<p class="text-xs text-amber-300 mt-2"><i class="fa-solid fa-circle-info"></i> The Term Exam is not yet included in the current grade.</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-5">
+                        <div class="relative w-36 h-36">
+                            <svg viewBox="0 0 140 140" class="w-36 h-36 -rotate-90">
+                                <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
+                                <circle class="ring-arc" cx="70" cy="70" r="58" fill="none" stroke="${ringColor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/>
+                            </svg>
+                            <div class="absolute inset-0 grid place-items-center text-center">
+                                <div>
+                                    <p class="text-4xl font-extrabold leading-none">${hasGrade ? esc(termGrade) : '&mdash;'}</p>
+                                    <p class="text-[10px] uppercase tracking-wider text-blue-200 mt-1">Term Grade</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full ${!hasGrade ? 'bg-slate-500/40 text-slate-100' : (passed ? 'bg-emerald-400/20 text-emerald-200' : 'bg-rose-400/20 text-rose-200')}">${!hasGrade ? 'NO GRADE YET' : (passed ? 'PASSED' : 'AT RISK')}</span>
+                            <p class="text-sm font-semibold mt-2 max-w-[9rem] leading-snug">${hasGrade ? descriptorOf(termGrade) : 'Waiting for your teacher'}</p>
+                            <p class="text-[11px] text-blue-200 mt-1">Transmuted grade</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${compCard({border:'border-t-blue-500', text:'text-blue-600', chip:'bg-blue-50 text-blue-700'}, 'fa-pen-to-square', 'Written Work (20%)', ww.ws, wwHtml,
+                        statRow('Total Raw Score:', esc(ww.totalRaw) + ' / ' + esc(ww.totalMax)) + statRow('Percentage Score (PS):', esc(ww.ps) + '%'))}
+                    ${compCard({border:'border-t-emerald-500', text:'text-emerald-600', chip:'bg-emerald-50 text-emerald-700'}, 'fa-list-check', 'Performance Task (50%)', pt.ws, ptHtml,
+                        statRow('Total Raw Score:', esc(pt.totalRaw) + ' / ' + esc(pt.totalMax)) + statRow('Percentage Score (PS):', esc(pt.ps) + '%'))}
+                    ${compCard({border:'border-t-amber-500', text:'text-amber-600', chip:'bg-amber-50 text-amber-700'}, 'fa-file-signature', 'Tests &amp; Exams (30%)', st.ws, stHtml,
+                        statRow('Total Score Sum:', esc(st.totalScoreSum) + ' / ' + esc(st.totalMax)) + statRow('Percentage Score (PS):', esc(st.ps) + '%'))}
+                </div>
+            `;
+        }
+
+        /* ---------------- TEACHER DASHBOARD ---------------- */
+        let teacherToken = "";
+        async function api(body) {
+            const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+            return await res.json();
+        }
+        function showTeacher() {
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('teacherLinkRow').classList.add('hidden');
+            document.getElementById('teacherView').classList.remove('hidden');
+        }
+        function hideTeacher() {
+            curSec = null; tSheet = null;
+            teacherToken = "";
+            document.getElementById('tPass').value = '';
+            document.getElementById('tDash').classList.add('hidden');
+            document.getElementById('tLogin').classList.remove('hidden');
+            document.getElementById('teacherView').classList.add('hidden');
+            document.getElementById('authView').classList.remove('hidden');
+            document.getElementById('teacherLinkRow').classList.remove('hidden');
+        }
+        async function teacherLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('tBtn'); btn.disabled = true;
+            try {
+                const d = await api({ action: 'adminLogin', password: document.getElementById('tPass').value });
+                document.getElementById('tPass').value = '';
+                if (!d.success) { alert(d.message || "Login failed."); return; }
+                teacherToken = d.token;
+                document.getElementById('tLogin').classList.add('hidden');
+                document.getElementById('tDash').classList.remove('hidden');
+                await loadTeacher();
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+            finally { btn.disabled = false; }
+        }
+        function teacherExpired() { alert("Your session expired. Please log in again."); hideTeacher(); showTeacher(); }
+        async function teacherLogout() {
+            const t = teacherToken; hideTeacher();
+            if (t) api({ action: 'adminLogout', token: t }).catch(() => {});
+        }
+        function statBox(label, val, color) {
+            return `<div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${esc(label)}</p><p class="text-3xl font-extrabold ${color}">${esc(val)}</p></div>`;
+        }
+        function checkBadge(c) {
+            const t = String(c || '');
+            const cls = t === 'MATCH' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800';
+            return `<span class="text-xs font-bold px-2 py-0.5 rounded-full ${cls}">${esc(t || 'NO CHECK')}</span>`;
+        }
+        function actBtns(kind, r, lrn) {
+            const a = `data-kind="${esc(kind)}" data-row="${esc(r)}" data-lrn="${esc(lrn)}"`;
+            return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
+                    <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
+        }
+        async function loadTeacher() {
+            try {
+                const d = await api({ action: 'adminData', token: teacherToken });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) { alert(d.message || "Could not load."); return; }
+                document.getElementById('tStats').innerHTML =
+                    statBox('Students listed', d.total, 'text-slate-800') + statBox('Registered', d.registered, 'text-emerald-600') +
+                    statBox('Pending registrations', d.registrations.length, 'text-amber-600') + statBox('Reset requests', d.resets.length, 'text-blue-600');
+                document.getElementById('tRegCount').textContent = '(' + d.registrations.length + ')';
+                document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
+                document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800">${esc(x.name)} ${checkBadge(x.check)}</p>
+                            <p class="text-sm text-slate-500">${esc(x.section)} &middot; LRN ${esc(x.lrn)} &middot; ${esc(x.at)}</p>
+                            ${x.matched ? `<p class="text-xs text-slate-500">Class record name: ${esc(x.matched)}</p>` : ''}
+                        </div>${actBtns('reg', x.row, x.lrn)}</div>`).join('') : '<p class="text-sm text-slate-500">No pending registrations.</p>';
+                document.getElementById('tRsts').innerHTML = d.resets.length ? d.resets.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div><p class="font-bold text-slate-800">${esc(x.name)}</p><p class="text-sm text-slate-500">LRN ${esc(x.lrn)} &middot; ${esc(x.at)}</p></div>
+                        ${actBtns('reset', x.row, x.lrn)}</div>`).join('') : '<p class="text-sm text-slate-500">No reset requests.</p>';
+                loadSections();
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        }
+        function showCode(who, code) {
+            document.getElementById('tCodeWho').textContent = who;
+            document.getElementById('tCodeVal').textContent = code;
+            document.getElementById('tCode').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        document.addEventListener('click', async (ev) => {
+            const b = ev.target.closest('button.tact'); if (!b) return;
+            const dec = b.dataset.dec;
+            if (dec === 'deny' && !confirm('Deny this request?')) return;
+            document.querySelectorAll('button.tact').forEach(x => x.disabled = true);
+            try {
+                const d = await api({ action: 'adminDecide', token: teacherToken, kind: b.dataset.kind, row: Number(b.dataset.row), lrn: b.dataset.lrn, decision: dec });
+                if (d.code === 'EXPIRED' && !d.success && d.message && /expired/i.test(d.message)) return teacherExpired();
+                if (!d.success) alert(d.message || "Action failed.");
+                else if (d.code && /^[A-Z2-9]{8}$/.test(d.code)) showCode('LRN ' + b.dataset.lrn, d.code);
+                await loadTeacher();
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        });
+        async function teacherSearch(e) {
+            e.preventDefault();
+            const box = document.getElementById('tResults');
+            try {
+                const d = await api({ action: 'adminSearch', token: teacherToken, q: document.getElementById('tQ').value });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) { box.innerHTML = `<p class="text-sm text-slate-500">${esc(d.message)}</p>`; return; }
+                box.innerHTML = d.results.length ? d.results.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div><p class="font-semibold text-slate-800">${esc(x.name)}</p><p class="text-xs text-slate-500">${esc(x.section)} &middot; LRN ${esc(x.lrn)} &middot; ${x.registered ? 'Registered' : 'Not registered'}</p></div>
+                        <button data-lrn="${esc(x.lrn)}" class="tres px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100">Reset password</button>
+                    </div>`).join('') : '<p class="text-sm text-slate-500">No students found.</p>';
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        }
+        document.addEventListener('click', async (ev) => {
+            const b = ev.target.closest('button.tres'); if (!b) return;
+            if (!confirm('Reset the password of LRN ' + b.dataset.lrn + '? Their current password will stop working.')) return;
+            try {
+                const d = await api({ action: 'adminReset', token: teacherToken, lrn: b.dataset.lrn });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) alert(d.message || "Action failed."); else showCode('LRN ' + b.dataset.lrn, d.code);
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        });
+
+        /* ---------------- SECTIONS + GRADING SHEET (teacher) ---------------- */
+        const TL = {1: '1st', 2: '2nd', 3: '3rd'};
+        const HPS_LABELS = ['WW 1', 'WW 2', 'WW 3', 'WW 4', 'WW 5', 'PT 1', 'PT 2', 'PT 3', 'ST 1', 'ST 2', 'Term Exam'];
+        let tSections = [], tMax = 7, curSec = null, curTerm = 1, tSheet = null, tOrder = [], tIdx = -1;
+
+        // Computation (same as the class record): WW 20%, PT 50%, Summative 30% (ST1 30% / ST2 30% / Term Exam 40%).
+        // The server uses the same formulas for the student page. Edit transmute() AND transmute_() in Code.gs together.
+        function nz(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(/,/g, '').trim()); return isFinite(n) ? n : null; }
+        function r2(x) { return Math.round((x + 1e-9) * 100) / 100; }
+        function transmute(ig) { return Math.max(60, Math.min(100, 91 + Math.floor((ig - 88.8) / 1.2 + 1e-9))); }
+        function computeGrades(raw, hps) {
+            const n = (a, i) => nz(a[i]) || 0;
+            const sum = (a, s0, e0) => { let t = 0; for (let i = s0; i < e0; i++) t += n(a, i); return t; };
+            const wwT = sum(raw, 0, 5), wwH = sum(hps, 0, 5), ptT = sum(raw, 5, 8), ptH = sum(hps, 5, 8);
+            const wwPS = wwH > 0 ? wwT / wwH * 100 : 0, ptPS = ptH > 0 ? ptT / ptH * 100 : 0;
+            const h1 = n(hps, 8) || 25, h2 = n(hps, 9) || 25, h3 = n(hps, 10) || 50;
+            const t1 = n(raw, 8) / h1 * 30, t2 = n(raw, 9) / h2 * 30, te = n(raw, 10) / h3 * 40;
+            const stPS = t1 + t2 + te, stWS = stPS * 0.3, stRaw = n(raw, 8) + n(raw, 9) + n(raw, 10);
+            const wwWS = wwPS * 0.2, ptWS = ptPS * 0.5, ig = r2(wwWS + ptWS + stWS);
+            return { wwT, wwH, wwPS, wwWS, ptT, ptH, ptPS, ptWS, t1, t2, te, stPS, stWS, stRaw, stH: h1 + h2 + h3, ig, term: transmute(ig) };
+        }
+
+        async function tApi(body) {
+            try {
+                const d = await api(Object.assign({ token: teacherToken }, body));
+                if (d.code === 'EXPIRED' && !d.success) { teacherExpired(); return null; }
+                return d;
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); return null; }
+        }
+        async function loadSections() {
+            const d = await tApi({ action: 'tSections' });
+            if (!d || !d.success) return;
+            tSections = d.sections; tMax = d.max;
+            if (curSec && tSections.indexOf(curSec) < 0) curSec = null;
+            renderSide();
+        }
+        function showPanels() {
+            document.getElementById('tHome').classList.toggle('hidden', curSec !== null);
+            document.getElementById('tSection').classList.toggle('hidden', curSec === null);
+        }
+        function renderSide() {
+            const el = document.getElementById('tSide'); if (!el) return;
+            const cls = (a) => 'w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition ' + (a ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100');
+            el.innerHTML = `
+                <button onclick="openHome()" class="${cls(curSec === null)}"><i class="fa-solid fa-gauge-high mr-2"></i>Dashboard</button>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-4 mb-1 px-3">My sections (${tSections.length}/${tMax})</p>
+                <div class="space-y-1">${tSections.map(x => `<button data-sec="${esc(x)}" class="tsec ${cls(curSec === x)}"><i class="fa-solid fa-users mr-2"></i>${esc(x)}</button>`).join('')}</div>
+                ${tSections.length < tMax ? `<button onclick="addSection()" class="w-full mt-2 px-3 py-2 rounded-xl text-sm font-bold border-2 border-dashed border-slate-300 text-slate-500 hover:border-blue-400 hover:text-blue-700"><i class="fa-solid fa-plus mr-2"></i>Add section</button>` : ''}`;
+            showPanels();
+        }
+        async function addSection() {
+            const name = prompt('New section name (example: STE D):'); if (!name) return;
+            const d = await tApi({ action: 'tAddSection', name: name }); if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not add the section.'); return; }
+            tSections = d.sections; renderSide();
+        }
+        function openHome() { curSec = null; renderSide(); }
+        async function openSection(sec) {
+            curSec = sec; tSheet = null; renderSide();
+            document.getElementById('tSection').innerHTML = '<p class="text-white font-semibold">Loading&hellip;</p>';
+            await loadSection();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        async function loadSection() {
+            const d = await tApi({ action: 'tSheet', section: curSec, term: curTerm });
+            if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not load the section.'); return; }
+            tSheet = d; renderSection();
+        }
+        function setTerm(t) { curTerm = t; loadSection(); }
+
+        function renderSection() {
+            tOrder = tSheet.male.map(x => ({ name: x.name, raw: x.raw, gender: 'Male' })).concat(tSheet.female.map(x => ({ name: x.name, raw: x.raw, gender: 'Female' })));
+            const li = (s, i, no) => {
+                const any = s.raw.some(v => v !== '' && v != null);
+                const g = any ? computeGrades(s.raw, tSheet.hps) : null;
+                return `<button data-i="${i}" class="tstu w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl border border-slate-200 hover:bg-blue-50 hover:border-blue-300 transition">
+                    <span class="text-sm font-semibold text-slate-800 truncate">${no}. ${esc(s.name)}</span>
+                    ${g ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0 ${g.term >= 75 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${g.term}</span>` : '<span class="text-xs text-slate-400 shrink-0">no scores</span>'}</button>`;
+            };
+            const card = (label, key, icon, list, offset) => `
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid ${icon} mr-2 ${key === 'male' ? 'text-blue-600' : 'text-pink-600'}"></i>${label} <span class="text-slate-400 font-semibold">(${list.length})</span></h3>
+                    <div class="space-y-2">${list.map((x, i) => li(tOrder[offset + i], offset + i, i + 1)).join('') || '<p class="text-sm text-slate-500">No names yet. Paste the list below.</p>'}</div>
+                    <details class="mt-4" ${list.length ? '' : 'open'}>
+                        <summary class="cursor-pointer text-sm font-bold text-blue-700">Paste names</summary>
+                        <p class="note mt-2">One name per line: <b>Surname, First name M.I.</b> You can copy a column straight from Excel or Google Sheets. Saving <b>replaces</b> this list; scores of names that stay are kept.</p>
+                        <textarea id="paste_${key}" rows="8" class="field noicon mt-2 font-mono text-sm" placeholder="Alfonso, Achilles Emmanuel L.&#10;Bilasan, Dee Roi R."></textarea>
+                        <button onclick="saveNames('${key}')" class="btn-primary mt-3">Save ${label} list</button>
+                    </details>
+                </div>`;
+            const h = tSheet.hps, hin = (k) => `<div><label class="lbl" for="hps_${k}">${HPS_LABELS[k]}</label><input id="hps_${k}" type="number" min="0" step="any" value="${esc(h[k] == null ? '' : h[k])}" class="field noicon"></div>`;
+            document.getElementById('tSection').innerHTML = `
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <h2 class="text-2xl font-extrabold text-white">${esc(curSec)} <span class="text-base font-semibold text-blue-200">&middot; Araling Panlipunan 9</span></h2>
+                    <div class="flex gap-2">${[1, 2, 3].map(t => `<button onclick="setTerm(${t})" class="px-4 py-2 rounded-xl text-sm font-bold ${t === curTerm ? 'bg-white text-blue-700' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'}">${TL[t]} Term</button>`).join('')}</div>
+                </div>
+                <p class="text-sm text-blue-100">Click a student's name to open the grading sheet. The number beside the name is the current term grade.</p>
+                <div class="grid md:grid-cols-2 gap-5 items-start">
+                    ${card('Male', 'male', 'fa-mars', tSheet.male, 0)}
+                    ${card('Female', 'female', 'fa-venus', tSheet.female, tSheet.male.length)}
+                </div>
+                <details class="bg-white rounded-2xl shadow-lg p-5">
+                    <summary class="cursor-pointer font-bold text-slate-800"><i class="fa-solid fa-sliders text-amber-600 mr-2"></i>Highest Possible Scores (HPS) &middot; ${TL[curTerm]} Term</summary>
+                    <p class="note mt-3">Set these once per term for the whole section. Leave unused Written Work boxes blank. Scores can never be higher than the HPS.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3">${[0, 1, 2, 3, 4].map(hin).join('')}</div>
+                    <div class="grid grid-cols-3 gap-3 mt-3">${[5, 6, 7].map(hin).join('')}</div>
+                    <div class="grid grid-cols-3 gap-3 mt-3">${[8, 9, 10].map(hin).join('')}</div>
+                    <button onclick="saveHps()" class="btn-primary mt-4" style="width:auto;padding-left:1.5rem;padding-right:1.5rem">Save HPS</button>
+                </details>`;
+        }
+
+        function parseNames(text) {
+            const out = [], seen = {};
+            String(text).split(/\r?\n/).forEach(line => {
+                const cells = line.split('\t').map(c => c.trim()).filter(Boolean);
+                if (!cells.length) return;
+                let n = cells.find(c => c.includes(',') && /[A-Za-zÀ-ÿ]/.test(c)) || cells.filter(c => !/^\d+[.)]?$/.test(c))[0] || '';
+                n = n.replace(/^\s*\d+\s*[.)\-:]?\s+/, '').replace(/\s+/g, ' ').trim();
+                if (n.length < 4 || /^(male|female|boys|girls)$/i.test(n)) return;
+                const k = n.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(n);
+            });
+            return out;
+        }
+        async function saveNames(g) {
+            const names = parseNames(document.getElementById('paste_' + g).value);
+            if (!names.length) { alert('Paste at least one name first.'); return; }
+            if (names.length > 80) { alert('The maximum is 80 names per list.'); return; }
+            const cur = (g === 'male' ? tSheet.male : tSheet.female).length;
+            if (cur && !confirm('Replace the current ' + g + ' list (' + cur + ' names) with these ' + names.length + ' names?')) return;
+            const d = await tApi({ action: 'tSaveRoster', section: curSec, gender: g, names: names }); if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not save the list.'); return; }
+            if (d.skipped) alert(d.saved + ' names saved. ' + d.skipped + ' line(s) were skipped because they did not look like a name.');
+            await loadSection();
+        }
+        async function saveHps() {
+            const hps = [];
+            for (let k = 0; k < 11; k++) {
+                const v = document.getElementById('hps_' + k).value.trim();
+                if (v === '') { hps.push(''); continue; }
+                const n = nz(v);
+                if (n === null || n <= 0 || n > 1000) { alert('HPS must be a positive number (' + HPS_LABELS[k] + ').'); return; }
+                hps.push(n);
+            }
+            if (!(hps[8] > 0 && hps[9] > 0 && hps[10] > 0)) { alert('ST 1, ST 2 and Term Exam need an HPS.'); return; }
+            if (![0, 1, 2, 3, 4].some(k => hps[k] > 0) || ![5, 6, 7].some(k => hps[k] > 0)) { alert('Set at least one Written Work and one Performance Task HPS.'); return; }
+            const d = await tApi({ action: 'tSaveHps', section: curSec, term: curTerm, hps: hps }); if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not save.'); return; }
+            await loadSection(); alert('HPS saved.');
+        }
+
+        /* ---- grading sheet window ---- */
+        function readRaw() {
+            return Array.from({ length: 11 }, (_, k) => { const el = document.getElementById('sc_' + k); return el && !el.disabled ? el.value.trim() : ''; });
+        }
+        function updateCalc() {
+            const raw = readRaw(), g = computeGrades(raw, tSheet.hps), f = x => r2(x).toFixed(2);
+            const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+            set('rWW', 'Total ' + r2(g.wwT) + ' / ' + r2(g.wwH) + '  ·  PS ' + f(g.wwPS) + '  ·  WS ' + f(g.wwWS));
+            set('rPT', 'Total ' + r2(g.ptT) + ' / ' + r2(g.ptH) + '  ·  PS ' + f(g.ptPS) + '  ·  WS ' + f(g.ptWS));
+            set('rST', 'ST1 ' + f(g.t1) + '  ·  ST2 ' + f(g.t2) + '  ·  TE ' + f(g.te) + '  ·  Score ' + r2(g.stRaw) + ' / ' + r2(g.stH) + '  ·  PS ' + f(g.stPS) + '  ·  WS ' + f(g.stWS));
+            set('rIG', f(g.ig)); set('rTG', g.term); set('rDesc', descriptorOf(g.term));
+            for (let k = 0; k < 11; k++) {
+                const el = document.getElementById('sc_' + k); if (!el || el.disabled) continue;
+                const v = nz(el.value), h = nz(tSheet.hps[k]);
+                el.classList.toggle('border-rose-500', v !== null && (v < 0 || v > h));
+            }
+        }
+        function openGrade(i) {
+            tIdx = i;
+            const s = tOrder[i], hps = tSheet.hps;
+            const inp = (k, label) => {
+                const h = nz(hps[k]), on = h > 0, v = s.raw[k] == null ? '' : s.raw[k];
+                return `<div><label class="lbl" for="sc_${k}">${label}${on ? ` <span class="text-slate-400 font-semibold">/ ${esc(h)}</span>` : ''}</label>
+                    <input id="sc_${k}" data-k="${k}" type="number" inputmode="decimal" step="any" min="0" ${on ? `max="${esc(h)}"` : 'disabled placeholder="&mdash;"'} value="${on ? esc(v) : ''}" class="field noicon sc ${on ? '' : 'opacity-40'}"></div>`;
+            };
+            const box = (title, color, cols, ks, labelPrefix, resId) => `
+                <div class="border border-slate-200 rounded-2xl p-4 border-t-4 ${color}">
+                    <h4 class="font-extrabold text-sm text-slate-800 mb-3">${title}</h4>
+                    <div class="grid ${cols} gap-3">${ks.map((k, j) => inp(k, labelPrefix[j])).join('')}</div>
+                    <p id="${resId}" class="text-xs font-semibold text-slate-600 bg-slate-50 rounded-xl p-2.5 mt-3"></p>
+                </div>`;
+            document.getElementById('tGradeBody').innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl p-5 sm:p-7 space-y-4">
+                    <div class="flex justify-between items-start gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">${esc(curSec)} &middot; ${TL[curTerm]} Term &middot; ${s.gender}</p>
+                            <h3 class="text-xl font-extrabold text-slate-900 break-words">${esc(s.name)}</h3>
+                            <p class="text-xs text-slate-500">Araling Panlipunan &middot; Grade 9 &middot; Type the raw scores only. Everything else is computed.</p>
+                        </div>
+                        <button onclick="closeGrade()" class="shrink-0 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    ${box('Written Work (20%)', 'border-t-blue-500', 'grid-cols-2 sm:grid-cols-5', [0, 1, 2, 3, 4], ['WW 1', 'WW 2', 'WW 3', 'WW 4', 'WW 5'], 'rWW')}
+                    ${box('Performance Task (50%)', 'border-t-emerald-500', 'grid-cols-3', [5, 6, 7], ['PT 1', 'PT 2', 'PT 3'], 'rPT')}
+                    ${box('Summative Tests and Term Exam (30%)', 'border-t-amber-500', 'grid-cols-3', [8, 9, 10], ['ST 1', 'ST 2', 'Term Exam'], 'rST')}
+                    <div class="rounded-2xl p-4 text-white flex flex-wrap items-center justify-between gap-4" style="background:linear-gradient(135deg,#0b2150,#1e40af 60%,#4338ca)">
+                        <div><p class="text-xs text-blue-200 uppercase font-bold tracking-wider">Initial grade</p><p id="rIG" class="text-3xl font-extrabold">0.00</p></div>
+                        <div><p class="text-xs text-blue-200 uppercase font-bold tracking-wider">Term grade (transmuted)</p><p id="rTG" class="text-3xl font-extrabold">&mdash;</p><p id="rDesc" class="text-xs text-blue-200"></p></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-2">
+                            <button onclick="gradeNav(-1)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" ${i > 0 ? '' : 'disabled style="opacity:.4"'}>&lsaquo; Prev</button>
+                            <button onclick="gradeNav(1)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" ${i < tOrder.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next &rsaquo;</button>
+                        </div>
+                        <div class="flex gap-2 items-center">
+                            <span id="gMsg" class="text-xs font-semibold text-emerald-600"></span>
+                            <button onclick="saveGrade(false)" class="btn-primary" style="width:auto;padding:.7rem 1.2rem">Save</button>
+                            <button id="gSaveNext" onclick="saveGrade(true)" class="btn-primary btn-green" style="width:auto;padding:.7rem 1.2rem">Save &amp; next &rsaquo;</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.getElementById('tGradeModal').classList.remove('hidden');
+            updateCalc();
+            const first = document.querySelector('#tGradeBody input.sc:not(:disabled)'); if (first) first.focus();
+        }
+        function closeGrade() { document.getElementById('tGradeModal').classList.add('hidden'); }
+        function gradeNav(delta) { if (tOrder[tIdx + delta]) openGrade(tIdx + delta); }
+        async function saveGrade(next) {
+            const raw = readRaw(), hps = tSheet.hps;
+            for (let k = 0; k < 11; k++) {
+                if (raw[k] === '') continue;
+                const n = nz(raw[k]), h = nz(hps[k]);
+                if (n === null || n < 0 || !(h > 0) || n > h) { alert('Check ' + HPS_LABELS[k] + ': the score must be from 0 up to ' + h + '.'); document.getElementById('sc_' + k).focus(); return; }
+            }
+            const s = tOrder[tIdx], btns = document.querySelectorAll('#tGradeBody button');
+            btns.forEach(b => b.disabled = true);
+            const d = await tApi({ action: 'tSaveScores', section: curSec, term: curTerm, name: s.name, raw: raw });
+            btns.forEach(b => b.disabled = false);
+            if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not save.'); return; }
+            s.raw = raw.map(x => x === '' ? '' : String(x));
+            renderSection();
+            if (next) { if (tOrder[tIdx + 1]) openGrade(tIdx + 1); else closeGrade(); }
+            else { const m = document.getElementById('gMsg'); if (m) m.textContent = 'Saved'; }
+        }
+        document.addEventListener('click', (ev) => {
+            const a = ev.target.closest('button.tsec'); if (a) { openSection(a.dataset.sec); return; }
+            const b = ev.target.closest('button.tstu'); if (b) openGrade(Number(b.dataset.i));
+        });
+        document.addEventListener('input', (ev) => { if (ev.target.classList && ev.target.classList.contains('sc')) { updateCalc(); const m = document.getElementById('gMsg'); if (m) m.textContent = ''; } });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') { closeGrade(); return; }
+            if (ev.key !== 'Enter' || !ev.target.classList || !ev.target.classList.contains('sc')) return;
+            ev.preventDefault();
+            const all = Array.from(document.querySelectorAll('#tGradeBody input.sc:not(:disabled)')), i = all.indexOf(ev.target);
+            if (i >= 0 && all[i + 1]) { all[i + 1].focus(); all[i + 1].select(); } else document.getElementById('gSaveNext').focus();
+        });
+
+        // Student sign-up: the section list comes from the server so added sections appear automatically.
+        (async function loadPublicSections() {
+            try {
+                const d = await api({ action: 'getSections' });
+                if (d && d.success && d.sections && d.sections.length) {
+                    document.getElementById('suSection').innerHTML = '<option value="" disabled selected>Choose your section</option>' + d.sections.map(x => `<option>${esc(x)}</option>`).join('');
+                }
+            } catch (e) { /* keep the built-in list */ }
+        })();
+    </script>
+</body>
+</html>
