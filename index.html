@@ -850,7 +850,7 @@ async function editMyName() {
             container.innerHTML = `
                 <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/20 flex flex-col md:flex-row justify-between items-center gap-6 fade-up" style="background:linear-gradient(135deg,#0b2150,#1e40af 60%,#4338ca)">
                     <div class="text-center md:text-left">
-                        <span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${${currentStudent.subject ? `<span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(currentStudent.subject)}</span>` : ''}}</span>
+                        ${currentStudent.subject ? `<span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(currentStudent.subject)}</span>` : ''}
                         <h3 class="text-2xl font-extrabold mt-3">Current Grade Summary</h3>
                         <p class="text-sm text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${esc(termData.initialGrade)}</span></p>
                         ${teMissing ? `<p class="text-xs text-amber-300 mt-2"><i class="fa-solid fa-circle-info"></i> The Term Exam is not yet included in the current grade.</p>` : ''}
@@ -1452,7 +1452,7 @@ function displayName(n) {
 function renderStudentTop() {
     const s = currentStudent;
     document.getElementById('sGreet').textContent = greetWord() + '! ' + displayName(s.name);
-    document.    document.getElementById('sSub').textContent = [s.section, s.subject].filter(Boolean).join(' · '); = (s.section || '') + ' · Araling Panlipunan 9';
+        document.getElementById('sSub').textContent = [s.section, s.subject].filter(Boolean).join(' · ');
     document.getElementById('studentAdviserDisplay').textContent = s.teacherName || '________';
 }
 function renderStudentSide() {
