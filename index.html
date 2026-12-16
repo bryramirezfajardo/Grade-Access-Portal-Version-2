@@ -112,6 +112,43 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
   #tSide .bg-blue-600::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,#f4f5fb 16px)}
   #tSide .bg-blue-600::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 15.5px,#f4f5fb 16px)}
 }
+        /* ===== STUDENT LAYOUT ===== */
+body:has(#dashboardView:not(.hidden)) > header{display:none}
+body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
+#sShell{display:block}
+#sSide{display:flex;gap:.4rem;overflow-x:auto;padding:.75rem;background:linear-gradient(90deg,#d3d6ff,#e6d6fb 55%,#fbd3e8)}
+#sSide .sbrand{display:none}
+#sSide button{white-space:nowrap;text-align:left;padding:.55rem .9rem;border-radius:12px;font-size:.875rem;font-weight:700;color:#2d2a6e;position:relative}
+#sSide button.on{background:#f4f5fb}
+#sMain{padding:1.25rem 1rem 2rem}
+#sTop{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem}
+#sTop .slogout{background:#fbd5e8;color:#2d2a6e;font-weight:600;font-size:.875rem;padding:.5rem 1rem;border-radius:.75rem;white-space:nowrap}
+#sCards>div{box-shadow:none}
+#sCards>div:nth-child(1){background:linear-gradient(135deg,#dfe3ff,#c9d0ff)}
+#sCards>div:nth-child(2){background:linear-gradient(135deg,#d3f6e6,#a9eccb)}
+#sCards>div:nth-child(3){background:linear-gradient(135deg,#d9ecff,#bcd9ff)}
+#sCards>div:nth-child(4){background:linear-gradient(135deg,#fbe0f0,#f8cfe6)}
+@media(min-width:768px){
+  #sShell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+  #sSide{display:block;position:sticky;top:0;height:100vh;overflow:visible;padding:1.5rem 0 1.5rem .75rem;background:linear-gradient(180deg,#d3d6ff,#e6d6fb 55%,#fbd3e8)}
+  #sSide .sbrand{display:block;font-weight:800;font-size:1.05rem;color:#2d2a6e;padding:0 .75rem 1.25rem}
+  #sSide button{display:block;width:100%;margin-bottom:.25rem}
+  #sSide button.on{border-radius:14px 0 0 14px}
+  #sSide button.on::before,#sSide button.on::after{content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none}
+  #sSide button.on::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,#f4f5fb 16px)}
+  #sSide button.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 15.5px,#f4f5fb 16px)}
+  #sMain{padding:1.5rem 1.5rem 2rem}
+}
+/* pastel na Current Grade Summary */
+#breakdownContainer>div[style*="linear-gradient"]{background:linear-gradient(135deg,#dfe3ff,#ecdcfa 55%,#fbe0ee) !important;color:#2d2a6e;box-shadow:none}
+#breakdownContainer>div[style*="linear-gradient"] .text-white{color:#2d2a6e}
+#breakdownContainer>div[style*="linear-gradient"] .text-blue-100,#breakdownContainer>div[style*="linear-gradient"] .text-blue-200{color:#6f6da8}
+#breakdownContainer>div[style*="linear-gradient"] .text-amber-300{color:#b45309}
+#breakdownContainer>div[style*="linear-gradient"] [class*="bg-white/15"]{background:rgba(255,255,255,.7)}
+#breakdownContainer>div[style*="linear-gradient"] svg circle:not(.ring-arc){stroke:rgba(124,108,240,.18)}
+#breakdownContainer>div[style*="linear-gradient"] [class*="text-emerald-200"]{color:#047857}
+#breakdownContainer>div[style*="linear-gradient"] [class*="text-rose-200"]{color:#be123c}
+#breakdownContainer>div[style*="linear-gradient"] [class*="text-slate-100"]{color:#475569}
     </style>
 </head>
 <body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
@@ -332,31 +369,29 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
         </div>
 
         <!-- DASHBOARD VIEW (CLASS RECORD BREAKDOWN) -->
-        <div id="dashboardView" class="hidden space-y-6">
-            <!-- Student Profile Card -->
-            <div class="bg-white rounded-3xl shadow-xl shadow-blue-950/10 p-5 sm:p-7 flex flex-col md:flex-row md:items-center gap-5 fade-up">
-                <div id="studentInitials" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white grid place-items-center text-xl font-extrabold shadow-lg shrink-0">--</div>
-                <div class="flex-1 min-w-0">
-                    <span id="studentGradeSec" class="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Grade 9</span>
-                    <h2 id="studentNameDisplay" class="text-2xl font-extrabold text-slate-900 mt-1.5 break-words">&mdash;</h2>
-                    <p class="text-sm text-slate-500">LRN: <span id="studentLrnDisplay" class="font-mono font-semibold text-slate-700">&mdash;</span></p>
+               <div id="dashboardView" class="hidden">
+            <div id="sShell">
+                <aside id="sSide"></aside>
+                <div id="sMain">
+                    <div id="sTop">
+                        <div class="min-w-0">
+                            <h2 id="sGreet" class="text-2xl font-extrabold text-slate-900 break-words">Good Day!</h2>
+                            <p id="sSub" class="text-sm text-slate-500"></p>
+                            <p class="text-sm font-semibold text-slate-700">Subject Teacher: <span id="studentAdviserDisplay">________</span></p>
+                        </div>
+                        <button type="button" onclick="logout()" class="slogout"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log out</button>
+                    </div>
+                    <div id="sHome" class="space-y-5">
+                        <div id="sCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                        <div class="bg-white rounded-2xl shadow-lg p-5">
+                            <h3 class="font-bold text-slate-800 mb-3">My progress</h3>
+                            <div id="sChart"></div>
+                        </div>
+                    </div>
+                    <div id="sTerm" class="hidden">
+                        <div id="breakdownContainer" class="space-y-6"></div>
+                    </div>
                 </div>
-                <div class="bg-slate-50 px-5 py-3 rounded-2xl border border-slate-200 md:text-right">
-                    <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Subject Teacher</p>
-                    <p id="studentAdviserDisplay" class="font-bold text-slate-800">&mdash;</p>
-                </div>
-            </div>
-
-            <!-- Quarter Selector Tabs -->
-            <div class="flex gap-2 overflow-x-auto pb-1">
-                <button onclick="selectQuarter(1)" id="q1Btn" class="quarter-tab on">Term 1</button>
-                <button onclick="selectQuarter(2)" id="q2Btn" class="quarter-tab">Term 2</button>
-                <button onclick="selectQuarter(3)" id="q3Btn" class="quarter-tab">Term 3</button>
-            </div>
-            <div id="finalGrade"></div>
-            <!-- Detailed Breakdown Cards -->
-            <div id="breakdownContainer" class="space-y-6">
-                <!-- Dynamic Content Rendered Here -->
             </div>
         </div>
 
@@ -1315,6 +1350,69 @@ async function editTeacherName() {
             if (i >= 0 && all[i + 1]) { all[i + 1].focus(); all[i + 1].select(); } else document.getElementById('gSaveNext').focus();
         });
 
+        /* ===== STUDENT DASHBOARD (pastel layout) ===== */
+/* Ang bagong showDashboard at loadFinal ang gagana. Huwag burahin ang luma. */
+let sView = 'home';
+function displayName(n) {
+    const p = String(n || '').split(',');
+    return p.length > 1 ? (p.slice(1).join(' ').trim() + ' ' + p[0].trim()).trim() : String(n || '').trim();
+}
+function renderStudentTop() {
+    const s = currentStudent;
+    document.getElementById('sGreet').textContent = greetWord() + '! ' + displayName(s.name);
+    document.getElementById('sSub').textContent = (s.section || '') + ' · Araling Panlipunan 9';
+    document.getElementById('studentAdviserDisplay').textContent = s.teacherName || '________';
+}
+function renderStudentSide() {
+    const el = document.getElementById('sSide'); if (!el) return;
+    const b = (v, label, icon) => `<button type="button" data-v="${v}" class="${sView === v ? 'on' : ''}"><i class="fa-solid ${icon} mr-2"></i>${label}</button>`;
+    el.innerHTML = '<p class="sbrand">Grade Portal</p>' + b('home', 'Dashboard', 'fa-gauge-high') + b(1, 'Term 1', 'fa-book-open') + b(2, 'Term 2', 'fa-book-open') + b(3, 'Term 3', 'fa-book-open');
+}
+async function openStudentView(v) {
+    sView = v; renderStudentSide();
+    document.getElementById('sHome').classList.toggle('hidden', v !== 'home');
+    document.getElementById('sTerm').classList.toggle('hidden', v === 'home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (v !== 'home') { activeQuarter = v; await fetchStudentGrades(currentStudent.lrn, v); }
+}
+document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('#sSide button'); if (!b) return;
+    openStudentView(b.dataset.v === 'home' ? 'home' : Number(b.dataset.v));
+});
+async function showDashboard() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('teacherLinkRow').classList.add('hidden');
+    document.getElementById('dashboardView').classList.remove('hidden');
+    sView = 'home';
+    renderStudentTop(); renderStudentSide();
+    document.getElementById('sHome').classList.remove('hidden');
+    document.getElementById('sTerm').classList.add('hidden');
+    document.getElementById('sCards').innerHTML = '';
+    document.getElementById('sChart').innerHTML = '';
+    window.scrollTo(0, 0);
+    await loadFinal();
+}
+async function loadFinal() {
+    const token = sessionToken;
+    try {
+        const all = await Promise.all([1, 2, 3].map(t => api({ action: 'getGrades', token: token, term: t })));
+        if (token !== sessionToken) return;
+        const g = all.map(d => {
+            const p = d.success ? parseRowToGrades(d.scoresData, d.hpsData) : null;
+            return p && p.st.te.score !== null ? p.termGrade : null;
+        });
+        drawStudentHome(g, g.every(x => x !== null) ? Math.round((g[0] + g[1] + g[2]) / 3) : null);
+    } catch (err) { console.log(err); drawStudentHome([null, null, null], null); }
+}
+function drawStudentHome(g, final) {
+    const v = x => (x === null || x === undefined) ? '—' : x;
+    const card = (label, val) => `<div class="rounded-2xl p-4"><p class="text-xs font-semibold" style="color:#4b4a85">${label}</p><p class="text-3xl font-extrabold" style="color:#2d2a6e">${v(val)}</p></div>`;
+    document.getElementById('sCards').innerHTML = card('Final Grade', final) + card('Term 1', g[0]) + card('Term 2', g[1]) + card('Term 3', g[2]);
+    document.getElementById('sChart').innerHTML = '<div style="display:flex;align-items:flex-end;justify-content:space-around;gap:.6rem;height:190px">' + g.map((x, i) => {
+        const h = x === null ? 4 : Math.max(4, Math.round(x / 100 * 130));
+        return `<div style="flex:1;max-width:48px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem"><span class="text-xs font-bold" style="color:#2d2a6e">${v(x)}</span><div style="width:100%;height:${h}px;border-radius:10px;background:linear-gradient(180deg,#c3b8ff,#a9b6ff)"></div><span class="text-[11px] text-slate-600">Term ${i + 1}</span></div>`;
+    }).join('') + '</div>';
+}
         // Student sign-up: the section list comes from the server so added sections appear automatically.
         (async function loadPublicSections() {
             try {
