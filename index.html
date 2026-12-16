@@ -280,7 +280,7 @@
                 <button onclick="selectQuarter(2)" id="q2Btn" class="quarter-tab">Term 2</button>
                 <button onclick="selectQuarter(3)" id="q3Btn" class="quarter-tab">Term 3</button>
             </div>
-
+            <div id="finalGrade"></div>
             <!-- Detailed Breakdown Cards -->
             <div id="breakdownContainer" class="space-y-6">
                 <!-- Dynamic Content Rendered Here -->
@@ -447,7 +447,7 @@
             document.getElementById('studentGradeSec').innerText = `${currentStudent.gradeLevel} - ${currentStudent.section}`;
             document.getElementById('studentAdviserDisplay').innerText = TEACHER_NAME;
             document.getElementById('studentInitials').innerText = initialsOf(currentStudent.name);
-
+            loadFinal();
             await fetchStudentGrades(currentStudent.lrn, activeQuarter);
         }
 
@@ -577,7 +577,24 @@
                 termGrade: getNum(26)                                 // AA
             };
         }
-
+        async function loadFinal() {
+            const box = document.getElementById('finalGrade'), token = sessionToken;
+            box.innerHTML = '';
+            try {
+                const all = await Promise.all([1, 2, 3].map(t => api({ action: 'getGrades', token: token, term: t })));
+                if (token !== sessionToken) return;
+                const g = all.map(d => {
+                    const p = d.success ? parseRowToGrades(d.scoresData, d.hpsData) : null;
+                    return p && p.st.te.score !== null ? p.termGrade : null;
+                });
+                const done = g.every(x => x !== null);
+                const final = done ? Math.round((g[0] + g[1] + g[2]) / 3) : null;
+                box.innerHTML = `<div class="bg-white rounded-3xl shadow-lg p-5 flex justify-between items-center gap-4">
+                    <div><p class="font-extrabold text-slate-900">Final Grade</p>
+                    <p class="text-sm text-slate-500">${g.map((x, i) => 'Term ' + (i + 1) + ': ' + (x === null ? '—' : x)).join(' · ')}</p></div>
+                    <p class="text-3xl font-extrabold text-blue-700">${done ? final : '—'}</p></div>`;
+            } catch (err) { console.log(err); }
+        }
         function logout() {
             if (sessionToken) {
                 const t = sessionToken;
@@ -937,7 +954,7 @@
                     <details class="mt-4" ${list.length ? '' : 'open'}>
                         <summary class="cursor-pointer text-sm font-bold text-blue-700">Paste names</summary>
                         <p class="note mt-2">One name per line: <b>Surname, First name M.I.</b> You can copy a column straight from Excel or Google Sheets. Saving <b>replaces</b> this list; scores of names that stay are kept.</p>
-                        <textarea id="paste_${key}" rows="8" class="field noicon mt-2 font-mono text-sm" placeholder="Alfonso, Achilles Emmanuel L.&#10;Bilasan, Dee Roi R."></textarea>
+                        <textarea id="paste_${key}" rows="8" class="field noicon mt-2 font-mono text-sm" <textarea id="paste_${key}" rows="8" class="field noicon mt-2 font-mono text-sm" placeholder="Dela Cruz, Juan A."></textarea>
                         <button onclick="saveNames('${key}')" class="btn-primary mt-3">Save ${label} list</button>
                     </details>
                 </div>`;
