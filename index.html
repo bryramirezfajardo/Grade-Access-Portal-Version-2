@@ -394,11 +394,17 @@ body:has(#dashboardView:not(.hidden)) main{max-width:none;padding:0}
                     </div>
                     <div id="sHome" class="space-y-5">
                         <div id="sCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div class="bg-white rounded-2xl shadow-lg p-5">
                             <h3 class="font-bold text-slate-800 mb-3">My progress</h3>
                             <div id="sChart"></div>
                         </div>
-                                               <div class="bg-white rounded-2xl shadow-lg p-5">
+                        <div class="bg-white rounded-2xl shadow-lg p-5">
+                            <h3 id="sTargetTitle" class="font-bold text-slate-800">Target grade</h3>
+                            <p id="sTargetSub" class="text-xs text-slate-500 mb-2"></p>
+                            <div id="sTarget"></div>
+                        </div>
+                    </div>                            <div class="bg-white rounded-2xl shadow-lg p-5">
                             <h3 class="font-bold text-slate-800 mb-2">Announcements</h3>
                             <div id="sAnn"><p class="text-sm text-slate-500">Loading&hellip;</p></div>
                         </div>
@@ -1503,10 +1509,38 @@ function drawStudentHome(g, final) {
     const v = x => (x === null || x === undefined) ? '—' : x;
     const card = (label, val) => `<div class="rounded-2xl p-4"><p class="text-xs font-semibold" style="color:#4b4a85">${label}</p><p class="text-3xl font-extrabold" style="color:#2d2a6e">${v(val)}</p></div>`;
     document.getElementById('sCards').innerHTML = card('Final Grade', final) + card('Term 1', g[0]) + card('Term 2', g[1]) + card('Term 3', g[2]);
-    document.getElementById('sChart').innerHTML = '<div style="display:flex;align-items:flex-end;justify-content:space-around;gap:.6rem;height:190px">' + g.map((x, i) => {
-        const h = x === null ? 4 : Math.max(4, Math.round(x / 100 * 130));
+    document.getElementById('sChart').innerHTML = '<div style="display:flex;align-items:flex-end;justify-content:space-around;gap:.6rem;height:130px">' + g.map((x, i) => {
+        const h = x === null ? 4 : Math.max(4, Math.round(x / 100 * 78));
         return `<div style="flex:1;max-width:48px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem"><span class="text-xs font-bold" style="color:#2d2a6e">${v(x)}</span><div style="width:100%;height:${h}px;border-radius:10px;background:linear-gradient(180deg,#c3b8ff,#a9b6ff)"></div><span class="text-[11px] text-slate-600">Term ${i + 1}</span></div>`;
     }).join('') + '</div>';
+            drawTarget(g);
+    }
+
+    function drawTarget(g) {
+        const box = document.getElementById('sTarget'), title = document.getElementById('sTargetTitle'), sub = document.getElementById('sTargetSub');
+        if (!box) return;
+        const doneIdx = [0, 1, 2].filter(i => g[i] != null), missIdx = [0, 1, 2].filter(i => g[i] == null);
+        if (!missIdx.length) {
+            const f = Math.round((g[0] + g[1] + g[2]) / 3);
+            title.textContent = 'Final grade'; sub.textContent = 'Average of your three terms';
+            box.innerHTML = `<p class="text-4xl font-extrabold" style="color:#2d2a6e">${f}</p><p class="text-sm text-slate-600 mt-1">${descriptorOf(f)}</p>`;
+            return;
+        }
+        if (!doneIdx.length) {
+            title.textContent = 'Target grade'; sub.textContent = '';
+            box.innerHTML = '<p class="text-sm text-slate-500">Your targets will appear once one term is graded.</p>';
+            return;
+        }
+        const sum = doneIdx.reduce((a, i) => a + g[i], 0), k = missIdx.length;
+        const names = missIdx.map(i => i + 1).join(' and ');
+        title.textContent = (k === 1 ? 'Term ' : 'Terms ') + names + ' target';
+        sub.textContent = 'Grade you need in ' + (k === 1 ? 'Term ' : 'each of Terms ') + names + ' for your final grade';
+        box.innerHTML = [[90, '#eaf3de', '#27500a'], [93, '#e6f1fb', '#0c447c'], [95, '#faeeda', '#633806']].map(([t, bg, fg]) => {
+            const need = Math.ceil((3 * t - 1.5 - sum) / k);
+            const txt = need > 100 ? 'Not possible' : (need <= 0 ? 'Reached' : need + ' or higher');
+            return `<div class="flex items-center justify-between py-2 border-t border-slate-100 text-sm"><span class="text-slate-700">Final grade ${t}</span><span class="text-xs font-bold px-3 py-1 rounded-full" style="background:${bg};color:${fg}">${txt}</span></div>`;
+        }).join('');
+    }
 }
         // Student sign-up: the section list comes from the server so added sections appear automatically.
         (async function loadPublicSections() {
