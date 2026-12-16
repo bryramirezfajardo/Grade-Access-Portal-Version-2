@@ -844,7 +844,13 @@
         // The server uses the same formulas for the student page. Edit transmute() AND transmute_() in Code.gs together.
         function nz(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(/,/g, '').trim()); return isFinite(n) ? n : null; }
         function r2(x) { return Math.round((x + 1e-9) * 100) / 100; }
-        function transmute(ig) { return Math.max(60, Math.min(100, 91 + Math.floor((ig - 88.8) / 1.2 + 1e-9))); }
+        function transmute(ig) {
+    if (ig >= 99.5) return 100;
+    if (ig >= 70) return 75 + Math.floor((ig - 70) / 1.18 + 1e-9);
+    const low = [65.34, 60.67, 56.01, 51.34, 46.67, 42.01, 37.34, 32.68, 28.01, 23.35, 18.68, 14.01, 9.35, 4.68];
+    const i = low.findIndex(x => ig >= x);
+    return i < 0 ? 60 : 74 - i;
+}
         function computeGrades(raw, hps) {
             const n = (a, i) => nz(a[i]) || 0;
             const sum = (a, s0, e0) => { let t = 0; for (let i = s0; i < e0; i++) t += n(a, i); return t; };
