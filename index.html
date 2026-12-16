@@ -280,7 +280,13 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
             <!-- teacher dashboard -->
             <div id="tDash" class="hidden space-y-5">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
-                    <h2 class="text-2xl font-extrabold text-white">Teacher dashboard</h2>
+                    <div>
+    <div class="flex items-center gap-2">
+        <h2 id="tGreet" class="text-2xl font-extrabold text-white">Good Day! Sir ________</h2>
+        <button type="button" onclick="editTeacherName()" title="Edit name" class="bg-white/15 text-white w-9 h-9 rounded-xl text-sm"><i class="fa-solid fa-pen"></i></button>
+    </div>
+    <p class="text-sm text-blue-200">Araling Panlipunan 9</p>
+</div>
                     <div class="flex gap-2">
                         <button onclick="loadTeacher()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
                         <button onclick="teacherLogout()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log out</button>
@@ -851,6 +857,23 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
             return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
                     <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
         }
+        let teacherName = '';
+function greetWord() {
+    const h = new Date().getHours();
+    return h < 12 ? 'Good Morning' : (h < 18 ? 'Good Afternoon' : 'Good Evening');
+}
+function renderGreeting() {
+    const e = document.getElementById('tGreet');
+    if (e) e.textContent = greetWord() + '! Sir ' + (teacherName || '________');
+}
+async function editTeacherName() {
+    const n = prompt('Your name (your students will see it as their Subject Teacher):', teacherName);
+    if (n === null) return;
+    const d = await tApi({ action: 'tSetName', name: n });
+    if (!d) return;
+    if (!d.success) { alert(d.message || 'Could not save the name.'); return; }
+    teacherName = d.name; renderGreeting();
+}
         function drawSecChart(bySec) {
     const el = document.getElementById('tChart'); if (!el) return;
     const keys = Object.keys(bySec || {});
@@ -872,6 +895,7 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
                 document.getElementById('tRegCount').textContent = '(' + d.registrations.length + ')';
                 document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
                 drawSecChart(d.bySection);
+                teacherName = d.teacherName || ''; renderGreeting();
                 document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
                     <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
