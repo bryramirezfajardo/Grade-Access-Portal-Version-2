@@ -105,7 +105,7 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
   #tDash:not(.hidden){display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;gap:0}
   #tDash>div:nth-child(2){display:contents}
   #tSide{grid-column:1;grid-row:1/span 2;position:sticky;top:0;height:100vh;border-radius:0;box-shadow:none;padding:1.5rem 0 1.5rem .75rem;margin:0}
-  #tSide::before{content:"Grade Portal";display:block;font-weight:800;font-size:1.05rem;color:#2d2a6e;padding:0 .75rem 1.25rem}
+  #tSide::before{content:"";display:block;height:90px;background:url(liraya.png) center/contain no-repeat;margin:0 .75rem 1.25rem}
   #tDash>div:first-child{grid-column:2;grid-row:1;padding:1.5rem 1.5rem 0;margin:0}
   #tDash>div:nth-child(2)>div.flex-1{grid-column:2;grid-row:2;padding:1.25rem 1.5rem 2rem}
   #tSide .bg-blue-600::before,#tSide .bg-blue-600::after{content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none}
@@ -1442,7 +1442,7 @@ function renderStudentTop() {
 function renderStudentSide() {
     const el = document.getElementById('sSide'); if (!el) return;
     const b = (v, label, icon) => `<button type="button" data-v="${v}" class="${sView === v ? 'on' : ''}"><i class="fa-solid ${icon} mr-2"></i>${label}</button>`;
-    el.innerHTML = '<p class="sbrand">Grade Portal</p>' + b('home', 'Dashboard', 'fa-gauge-high') + b(1, 'Term 1', 'fa-book-open') + b(2, 'Term 2', 'fa-book-open') + b(3, 'Term 3', 'fa-book-open');
+    el.innerHTML = '<p class="sbrand"><img src="liraya.png" alt="LIRAYA" style="height:90px;margin:0 auto"></p>' + b('home', 'Dashboard', 'fa-gauge-high') + b(1, 'Term 1', 'fa-book-open') + b(2, 'Term 2', 'fa-book-open') + b(3, 'Term 3', 'fa-book-open');
 }
 async function openStudentView(v) {
     sView = v; renderStudentSide();
