@@ -76,6 +76,42 @@ aside.hero-panel{background:linear-gradient(160deg,#c9ccff 0%,#e3d3fb 50%,#fbd3e
 #tSide{background:linear-gradient(180deg,#d3d6ff,#e6d6fb 55%,#fbd3e8)}
 #tSide button{color:#2d2a6e}
 #tSide .bg-blue-600{background:#fff;box-shadow:0 2px 8px rgba(124,108,240,.2)}
+    /* ===== TEACHER LAYOUT ===== */
+body:has(#tDash:not(.hidden)) > header{display:none}
+body:has(#tDash:not(.hidden)) main{max-width:none;padding:0}
+body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
+
+#tStats>div{box-shadow:none}
+#tStats>div:nth-child(1){background:linear-gradient(135deg,#dfe3ff,#c9d0ff)}
+#tStats>div:nth-child(2){background:linear-gradient(135deg,#d3f6e6,#a9eccb)}
+#tStats>div:nth-child(3){background:linear-gradient(135deg,#ffecd2,#fed7a8)}
+#tStats>div:nth-child(4){background:linear-gradient(135deg,#fbe0f0,#f8cfe6)}
+#tStats p{color:#2d2a6e}
+#tDash button[onclick="teacherLogout()"]{background:#fbd5e8;color:#2d2a6e}
+
+#tHome:not(.hidden){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+#tHome>#tCode,#tHome>#tStats{grid-column:1/-1}
+#tHome>div:has(#tChart){order:2}
+#tHome>div:has(#tRegs){order:3}
+#tHome>div:has(#tQ){order:4}
+#tHome>div:has(#tRsts){order:5}
+@media(max-width:767px){#tHome:not(.hidden){grid-template-columns:1fr}}
+
+#tSide button{position:relative}
+#tSide .bg-blue-600{background:#f4f5fb;border-radius:14px 0 0 14px;box-shadow:none}
+#tSide button.border-dashed{width:calc(100% - .75rem)}
+
+@media(min-width:768px){
+  #tDash:not(.hidden){display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;gap:0}
+  #tDash>div:nth-child(2){display:contents}
+  #tSide{grid-column:1;grid-row:1/span 2;position:sticky;top:0;height:100vh;border-radius:0;box-shadow:none;padding:1.5rem 0 1.5rem .75rem;margin:0}
+  #tSide::before{content:"Grade Portal";display:block;font-weight:800;font-size:1.05rem;color:#2d2a6e;padding:0 .75rem 1.25rem}
+  #tDash>div:first-child{grid-column:2;grid-row:1;padding:1.5rem 1.5rem 0;margin:0}
+  #tDash>div:nth-child(2)>div.flex-1{grid-column:2;grid-row:2;padding:1.25rem 1.5rem 2rem}
+  #tSide .bg-blue-600::before,#tSide .bg-blue-600::after{content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none}
+  #tSide .bg-blue-600::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,#f4f5fb 16px)}
+  #tSide .bg-blue-600::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 15.5px,#f4f5fb 16px)}
+}
     </style>
 </head>
 <body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
@@ -261,6 +297,10 @@ aside.hero-panel{background:linear-gradient(160deg,#c9ccff 0%,#e3d3fb 50%,#fbd3e
                     <button onclick="document.getElementById('tCode').classList.add('hidden')" class="mt-3 text-sm font-semibold text-amber-800 hover:underline">Hide</button>
                 </div>
                 <div id="tStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-5">
+    <h3 class="font-bold text-slate-800 mb-3">Registered students per section</h3>
+    <div id="tChart"></div>
+</div>
                 <div class="bg-white rounded-2xl shadow-lg p-5">
                     <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-user-plus text-emerald-600 mr-2"></i>Pending registrations <span id="tRegCount" class="text-slate-400 font-semibold"></span></h3>
                     <div id="tRegs" class="space-y-3"></div>
@@ -811,6 +851,16 @@ aside.hero-panel{background:linear-gradient(160deg,#c9ccff 0%,#e3d3fb 50%,#fbd3e
             return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
                     <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
         }
+        function drawSecChart(bySec) {
+    const el = document.getElementById('tChart'); if (!el) return;
+    const keys = Object.keys(bySec || {});
+    if (!keys.length) { el.innerHTML = '<p class="text-sm text-slate-500">No sections yet.</p>'; return; }
+    const max = Math.max(1, ...keys.map(k => bySec[k].registered));
+    el.innerHTML = '<div style="display:flex;align-items:flex-end;justify-content:space-around;gap:.6rem;height:190px">' + keys.map(k => {
+        const v = bySec[k].registered, h = Math.max(4, Math.round(v / max * 120));
+        return `<div style="flex:1;max-width:48px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem"><span class="text-xs font-bold" style="color:#2d2a6e">${v}</span><div style="width:100%;height:${h}px;border-radius:10px;background:linear-gradient(180deg,#c3b8ff,#a9b6ff)"></div><span class="text-[11px] text-slate-600 text-center leading-tight" style="min-height:1.6rem">${esc(k)}</span></div>`;
+    }).join('') + '</div>';
+}
         async function loadTeacher() {
             try {
                 const d = await api({ action: 'adminData', token: teacherToken });
@@ -821,6 +871,7 @@ aside.hero-panel{background:linear-gradient(160deg,#c9ccff 0%,#e3d3fb 50%,#fbd3e
                     statBox('Pending registrations', d.registrations.length, 'text-amber-600') + statBox('Reset requests', d.resets.length, 'text-blue-600');
                 document.getElementById('tRegCount').textContent = '(' + d.registrations.length + ')';
                 document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
+                drawSecChart(d.bySection);
                 document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
                     <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
