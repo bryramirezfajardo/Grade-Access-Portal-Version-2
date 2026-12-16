@@ -325,6 +325,7 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
                 </div>
                 </div><!-- /tHome -->
                 <div id="tSection" class="hidden space-y-5"></div>
+                    <div id="tAnn" class="hidden space-y-5"></div>
                 </div><!-- /main column -->
                 </div><!-- /sidebar row -->
             </div>
@@ -816,6 +817,7 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
             document.getElementById('teacherView').classList.remove('hidden');
         }
         function hideTeacher() {
+            annOpen = false;
             curSec = null; tSheet = null;
             teacherToken = "";
             document.getElementById('tPass').value = '';
@@ -857,6 +859,47 @@ body:has(#tDash:not(.hidden)) #teacherView{max-width:none}
             return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
                     <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
         }
+      let annOpen = false;
+function openAnn() { curSec = null; annOpen = true; renderSide(); loadAnn(); }
+async function loadAnn() {
+    const box = document.getElementById('tAnn');
+    box.innerHTML = '<p class="font-semibold text-slate-600">Loading&hellip;</p>';
+    const d = await tApi({ action: 'tAnnList' }); if (!d) return;
+    if (!d.success) { alert(d.message || 'Could not load.'); return; }
+    renderAnn(d.items);
+}
+function renderAnn(items) {
+    document.getElementById('tAnn').innerHTML = `
+        <h2 class="text-2xl font-extrabold text-white">Announcements</h2>
+        <div class="bg-white rounded-2xl shadow-lg p-5">
+            <label class="lbl" for="annText">New announcement (all students will see this)</label>
+            <textarea id="annText" rows="4" maxlength="500" class="field noicon"></textarea>
+            <div class="flex justify-end mt-3"><button id="annBtn" onclick="postAnn()" class="btn-primary" style="width:auto;padding:.6rem 1.5rem">Post</button></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-lg p-5">
+            <h3 class="font-bold text-slate-800 mb-2">My posts</h3>
+            ${items.length ? items.map(x => `
+                <div class="py-3 border-b border-slate-100 last:border-0 flex justify-between items-start gap-3">
+                    <div class="min-w-0"><p class="text-sm text-slate-800 break-words" style="white-space:pre-wrap">${esc(x.text)}</p><p class="text-xs text-slate-400 mt-1">${esc(x.at)}</p></div>
+                    <button onclick="delAnn('${esc(x.id)}')" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">Delete</button>
+                </div>`).join('') : '<p class="text-sm text-slate-500">No announcements yet.</p>'}
+        </div>`;
+}
+async function postAnn() {
+    const t = document.getElementById('annText').value.trim();
+    if (!t) { alert('Write something first.'); return; }
+    const b = document.getElementById('annBtn'); b.disabled = true;
+    const d = await tApi({ action: 'tAnnPost', text: t });
+    if (!d) { b.disabled = false; return; }
+    if (!d.success) { b.disabled = false; alert(d.message || 'Could not post.'); return; }
+    renderAnn(d.items);
+}
+async function delAnn(id) {
+    if (!confirm('Delete this announcement? Students will no longer see it.')) return;
+    const d = await tApi({ action: 'tAnnDelete', id: id }); if (!d) return;
+    if (!d.success) { alert(d.message || 'Could not delete.'); return; }
+    renderAnn(d.items);
+}
         let teacherName = '';
 function greetWord() {
     const h = new Date().getHours();
@@ -995,18 +1038,20 @@ async function editTeacherName() {
             if (curSec && tSections.indexOf(curSec) < 0) curSec = null;
             renderSide();
         }
-        function showPanels() {
-            document.getElementById('tHome').classList.toggle('hidden', curSec !== null);
+       function showPanels() {
+            document.getElementById('tHome').classList.toggle('hidden', curSec !== null || annOpen);
             document.getElementById('tSection').classList.toggle('hidden', curSec === null);
+            document.getElementById('tAnn').classList.toggle('hidden', !annOpen);
         }
         function renderSide() {
             const el = document.getElementById('tSide'); if (!el) return;
             const cls = (a) => 'w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition ' + (a ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100');
             el.innerHTML = `
-                <button onclick="openHome()" class="${cls(curSec === null)}"><i class="fa-solid fa-gauge-high mr-2"></i>Dashboard</button>
+                <button onclick="openHome()" class="${cls(curSec === null && !annOpen)}"><i class="fa-solid fa-gauge-high mr-2"></i>Dashboard</button>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-4 mb-1 px-3">My sections (${tSections.length}/${tMax})</p>
                 <div class="space-y-1">${tSections.map(x => `<button data-sec="${esc(x)}" class="tsec ${cls(curSec === x)}"><i class="fa-solid fa-users mr-2"></i>${esc(x)}</button>`).join('')}</div>
                 ${tSections.length < tMax ? `<button onclick="addSection()" class="w-full mt-2 px-3 py-2 rounded-xl text-sm font-bold border-2 border-dashed border-slate-300 text-slate-500 hover:border-blue-400 hover:text-blue-700"><i class="fa-solid fa-plus mr-2"></i>Add section</button>` : ''}`;
+                el.insertAdjacentHTML('beforeend', `<button onclick="openAnn()" class="${cls(annOpen)} mt-2"><i class="fa-solid fa-bullhorn mr-2"></i>Announcements</button>`);
             showPanels();
         }
         async function addSection() {
@@ -1024,9 +1069,9 @@ async function editTeacherName() {
             if (!d.success) { alert(d.message || 'Failed.'); return; }
             curSec = null; await loadSections();
         }
-        function openHome() { curSec = null; renderSide(); }
+        function openHome() { curSec = null; annOpen = false; renderSide(); }
         async function openSection(sec) {
-            curSec = sec; tSheet = null; renderSide();
+            curSec = sec; annOpen = false; tSheet = null; renderSide();
             document.getElementById('tSection').innerHTML = '<p class="text-white font-semibold">Loading&hellip;</p>';
             await loadSection();
             window.scrollTo({ top: 0, behavior: 'smooth' });
