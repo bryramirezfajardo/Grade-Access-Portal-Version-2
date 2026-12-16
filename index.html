@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b2150">
+    <meta name="theme-color" content="#c9ccff">
     <title>Student Grade Access Portal</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -50,6 +50,32 @@
         .bar { height: 6px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
         .bar > i { display: block; height: 100%; border-radius: 99px; }
         .note { font-size: .75rem; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem .9rem; line-height: 1.5; }
+    /* ===== PASTEL THEME ===== */
+.app-bg{background:#f4f5fb !important}
+header.text-white{color:#2d2a6e}
+header .text-blue-200{color:#6f6da8}
+#navLogoutBtn{background:#fbd5e8;border-color:transparent;color:#2d2a6e}
+#navLogoutBtn:hover{background:#f8c3dd}
+
+aside.hero-panel{background:linear-gradient(160deg,#c9ccff 0%,#e3d3fb 50%,#fbd3e9 100%);color:#2d2a6e}
+.hero-panel .text-blue-100,.hero-panel .text-blue-50{color:#4b4a85}
+.hero-panel .text-amber-300{color:#7c6cf0}
+.hero-panel span[class*="bg-white/15"]{background:rgba(255,255,255,.65);border-color:transparent}
+
+.btn-primary{background:linear-gradient(135deg,#a5a8ff,#c9a7f5);color:#2d2a6e;box-shadow:0 10px 22px -10px rgba(124,108,240,.5)}
+.btn-primary:hover{box-shadow:0 14px 26px -10px rgba(124,108,240,.6)}
+.btn-green{background:linear-gradient(135deg,#a8ecd0,#c6f1e0);box-shadow:0 10px 22px -10px rgba(52,168,120,.45)}
+.tab-btn.on{color:#5b54d6}
+.quarter-tab.on{background:#8f8cf5;border-color:#8f8cf5;box-shadow:0 8px 18px -8px rgba(124,108,240,.6)}
+.field:focus{border-color:#8f8cf5;box-shadow:0 0 0 4px rgba(143,140,245,.2)}
+
+#teacherView .text-white:not(.bg-blue-600){color:#2d2a6e}
+#teacherView .text-blue-100,#teacherView .text-blue-200{color:#6f6da8}
+#teacherView [class*="bg-white/15"]{background:#e4e3ff;border-color:transparent}
+#teacherView [class*="bg-white/15"]:hover{background:#d6d4ff}
+#tSide{background:linear-gradient(180deg,#d3d6ff,#e6d6fb 55%,#fbd3e8)}
+#tSide button{color:#2d2a6e}
+#tSide .bg-blue-600{background:#fff;box-shadow:0 2px 8px rgba(124,108,240,.2)}
     </style>
 </head>
 <body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
