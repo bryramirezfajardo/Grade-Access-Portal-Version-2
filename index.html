@@ -933,6 +933,7 @@
                     <div class="flex gap-2">${[1, 2, 3].map(t => `<button onclick="setTerm(${t})" class="px-4 py-2 rounded-xl text-sm font-bold ${t === curTerm ? 'bg-white text-blue-700' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'}">${TL[t]} Term</button>`).join('')}</div>
                 </div>
                 <p class="text-sm text-blue-100">Click a student's name to open the grading sheet. The number beside the name is the current term grade.</p>
+                ${pasteCard()}
                 <div class="grid md:grid-cols-2 gap-5 items-start">
                     ${card('Male', 'male', 'fa-mars', tSheet.male, 0)}
                     ${card('Female', 'female', 'fa-venus', tSheet.female, tSheet.male.length)}
@@ -969,6 +970,50 @@
             if (!d.success) { alert(d.message || 'Could not save the list.'); return; }
             if (d.skipped) alert(d.saved + ' names saved. ' + d.skipped + ' line(s) were skipped because they did not look like a name.');
             await loadSection();
+        }
+                function pasteCard() {
+            const act = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(k => nz(tSheet.hps[k]) > 0).map(k => HPS_LABELS[k]);
+            return `<details class="bg-white rounded-2xl shadow-lg p-5">
+                <summary class="cursor-pointer font-bold text-slate-800"><i class="fa-solid fa-paste text-emerald-600 mr-2"></i>Paste scores &middot; ${TL[curTerm]} Term</summary>
+                <p class="note mt-3">Copy the scores from Excel or Google Sheets and paste them here, <b>one student per line</b>, with the columns in this order: <b>${act.join(' | ')}</b> (skip the unused WW boxes). Lines follow the list order (Male first, then Female). You can also start each line with the student's name and it will be matched by name. Blank lines are skipped. To use another term, click that term button first.</p>
+                <textarea id="paste_scores" rows="8" class="field noicon mt-2 font-mono text-sm" placeholder="16&#9;17&#9;25&#9;20&#9;10&#9;50&#9;20&#9;24&#9;42"></textarea>
+                <button onclick="savePastedScores()" class="btn-primary mt-3" style="width:auto;padding-left:1.5rem;padding-right:1.5rem">Save pasted scores</button>
+            </details>`;
+        }
+        async function savePastedScores() {
+            const lines = document.getElementById('paste_scores').value.replace(/\r/g, '').split('\n');
+            while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+            if (!lines.length) { alert('Paste the scores first.'); return; }
+            const slots = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(k => nz(tSheet.hps[k]) > 0);
+            const key = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+            const byName = {}; tOrder.forEach((s, i) => { byName[key(s.name)] = i; });
+            const rows = [], bad = [];
+            lines.forEach((line, li) => {
+                if (!line.replace(/\t/g, '').trim()) return;
+                const cells = line.split('\t').map(c => c.trim());
+                let idx = li;
+                if (cells[0] !== '' && nz(cells[0]) === null) {
+                    const nm = cells.shift(); idx = byName[key(nm)];
+                    if (idx === undefined) { bad.push('Not on the list: ' + nm); return; }
+                } else if (idx >= tOrder.length) { bad.push('Line ' + (li + 1) + ': there is no student for this line.'); return; }
+                const name = tOrder[idx].name;
+                if (cells.slice(slots.length).some(c => c !== '')) { bad.push(name + ': too many columns (expected ' + slots.length + ').'); return; }
+                const raw = new Array(11).fill('');
+                slots.forEach((k, j) => {
+                    const v = cells[j] || '';
+                    if (v === '') return;
+                    const n = nz(v), h = nz(tSheet.hps[k]);
+                    if (n === null || n < 0 || n > h) bad.push(name + ': ' + HPS_LABELS[k] + ' must be from 0 up to ' + h + ' (got "' + v + '").');
+                    else raw[k] = String(n);
+                });
+                rows.push({ name: name, raw: raw });
+            });
+            if (bad.length) { alert('Nothing was saved. Please fix:\n\n' + bad.slice(0, 8).join('\n') + (bad.length > 8 ? '\n...and ' + (bad.length - 8) + ' more.' : '')); return; }
+            if (!rows.length) { alert('No scores found.'); return; }
+            if (!confirm('Save scores for ' + rows.length + ' student(s) in ' + curSec + ', ' + TL[curTerm] + ' term?\n\nFirst: ' + rows[0].name + '\nLast: ' + rows[rows.length - 1].name + '\n\nTheir existing scores for this term will be replaced.')) return;
+            const d = await tApi({ action: 'tSaveBulk', section: curSec, term: curTerm, rows: rows }); if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not save.'); return; }
+            await loadSection(); alert(d.saved + ' student(s) saved.');
         }
         async function saveHps() {
             const hps = [];
