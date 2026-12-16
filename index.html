@@ -860,7 +860,7 @@
             const t1 = n(raw, 8) / h1 * 30, t2 = n(raw, 9) / h2 * 30, te = n(raw, 10) / h3 * 40;
             const stPS = t1 + t2 + te, stWS = stPS * 0.3, stRaw = n(raw, 8) + n(raw, 9) + n(raw, 10);
             const wwWS = wwPS * 0.2, ptWS = ptPS * 0.5, ig = r2(wwWS + ptWS + stWS);
-            return { wwT, wwH, wwPS, wwWS, ptT, ptH, ptPS, ptWS, t1, t2, te, stPS, stWS, stRaw, stH: h1 + h2 + h3, ig, term: transmute(ig) };
+            return { wwT, wwH, wwPS, wwWS, ptT, ptH, ptPS, ptWS, t1, t2, te, stPS, stWS, stRaw, stH: h1 + h2 + h3, ig, term: transmute(wwWS + ptWS + stWS) };
         }
 
         async function tApi(body) {
