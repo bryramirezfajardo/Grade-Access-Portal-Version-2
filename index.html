@@ -897,6 +897,15 @@
             if (!d.success) { alert(d.message || 'Could not add the section.'); return; }
             tSections = d.sections; renderSide();
         }
+                async function changeSection(op) {
+            let newName = '';
+            if (op === 'rename') { newName = prompt('New section name:', curSec); if (!newName) return; }
+            else if (!confirm('Delete ' + curSec + '? Its students will no longer see their grades.')) return;
+            const d = await tApi({ action: 'tSection', op: op, section: curSec, newName: newName });
+            if (!d) return;
+            if (!d.success) { alert(d.message || 'Failed.'); return; }
+            curSec = null; await loadSections();
+        }
         function openHome() { curSec = null; renderSide(); }
         async function openSection(sec) {
             curSec = sec; tSheet = null; renderSide();
@@ -935,7 +944,7 @@
             const h = tSheet.hps, hin = (k) => `<div><label class="lbl" for="hps_${k}">${HPS_LABELS[k]}</label><input id="hps_${k}" type="number" min="0" step="any" value="${esc(h[k] == null ? '' : h[k])}" class="field noicon"></div>`;
             document.getElementById('tSection').innerHTML = `
                 <div class="flex items-center justify-between flex-wrap gap-3">
-                    <h2 class="text-2xl font-extrabold text-white">${esc(curSec)} <span class="text-base font-semibold text-blue-200">&middot; Araling Panlipunan 9</span></h2>
+                    <h2 class="text-2xl font-extrabold text-white">${esc(curSec)} <button onclick="changeSection('rename')" title="Rename"><i class="fa-solid fa-pen text-base"></i></button> <button onclick="changeSection('delete')" title="Delete"><i class="fa-solid fa-trash text-base"></i></button> <span class="text-base font-semibold text-blue-200">&middot; Araling Panlipunan 9</span></h2>
                     <div class="flex gap-2">${[1, 2, 3].map(t => `<button onclick="setTerm(${t})" class="px-4 py-2 rounded-xl text-sm font-bold ${t === curTerm ? 'bg-white text-blue-700' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'}">${TL[t]} Term</button>`).join('')}</div>
                 </div>
                 <p class="text-sm text-blue-100">Click a student's name to open the grading sheet. The number beside the name is the current term grade.</p>
@@ -1073,7 +1082,7 @@
                     <div class="flex justify-between items-start gap-3">
                         <div class="min-w-0">
                             <p class="text-xs font-bold uppercase tracking-wider text-blue-700">${esc(curSec)} &middot; ${TL[curTerm]} Term &middot; ${s.gender}</p>
-                            <h3 class="text-xl font-extrabold text-slate-900 break-words">${esc(s.name)}</h3>
+                            <h3 class="text-xl font-extrabold text-slate-900 break-words">${esc(s.name)} <button onclick="renameStudent()" class="text-blue-600 text-base" title="Edit name"><i class="fa-solid fa-pen"></i></button></h3>
                             <p class="text-xs text-slate-500">Araling Panlipunan &middot; Grade 9 &middot; Type the raw scores only. Everything else is computed.</p>
                         </div>
                         <button onclick="closeGrade()" class="shrink-0 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
@@ -1100,6 +1109,15 @@
             document.getElementById('tGradeModal').classList.remove('hidden');
             updateCalc();
             const first = document.querySelector('#tGradeBody input.sc:not(:disabled)'); if (first) first.focus();
+        }
+               async function renameStudent() {
+            const s = tOrder[tIdx];
+            const name = prompt('Correct name (Surname, First name M.I.):', s.name);
+            if (!name || name.trim() === s.name) return;
+            const d = await tApi({ action: 'tRename', section: curSec, oldName: s.name, newName: name });
+            if (!d) return;
+            if (!d.success) { alert(d.message || 'Could not rename.'); return; }
+            await loadSection(); openGrade(tIdx);
         }
         function closeGrade() { document.getElementById('tGradeModal').classList.add('hidden'); }
         function gradeNav(delta) { if (tOrder[tIdx + delta]) openGrade(tIdx + delta); }
